@@ -12,12 +12,13 @@ import {
   updateProfile,
   type User
 } from 'firebase/auth';
-import { arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { auth, db, googleProvider, storage, TEACHER_EMAIL } from './firebase';
 import type { StudentReport } from '../data/progressReport';
 import type { ResultItem, ResultSummaries, StoredResult } from './resultSync';
 import { DEFAULT_PROGRAMME_CHAPTERS, type ProgrammeChapters } from './programmeChapters';
+import { parseActivityDetail, type ActivityDetail } from './quarterActivity';
 
 const STUDENTS = 'students';
 
@@ -199,6 +200,8 @@ export interface Enrollment {
   startChapters: string[];
   // The teacher's activity mark of each school quarter, 0 to 10, by quarter key (q1 to q4; lib/quarterActivity)
   activity: Record<string, number>;
+  // What each mark was given for, by the same quarter key: saved with the mark, opened by the student on Home
+  activityDetail: Record<string, ActivityDetail>;
   name: string;
   requestedAt: string;
   decidedAt?: string;
@@ -224,6 +227,15 @@ const toEnrollment = (id: string, data: Record<string, unknown>): Enrollment => 
     data.activity && typeof data.activity === 'object'
       ? Object.fromEntries(
           Object.entries(data.activity as Record<string, unknown>).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))
+        )
+      : {},
+  activityDetail:
+    data.activityDetail && typeof data.activityDetail === 'object'
+      ? Object.fromEntries(
+          Object.entries(data.activityDetail as Record<string, unknown>).flatMap(([k, v]) => {
+            const detail = parseActivityDetail(v);
+            return detail ? [[k, detail] as const] : [];
+          })
         )
       : {},
   name: String(data.name ?? 'Student'),
@@ -254,13 +266,18 @@ export const setChapterAccess = (enrollment: Enrollment, chapterIds: string[], m
 };
 
 // The teacher saves the activity marks of one school quarter (lib/quarterActivity), one per enrollment, in one write. Kept on
-// the enrollment as activity.q<n>, which the student reads with the rest of it; the rules let the teacher change an
-// enrollment freely.
-export const saveQuarterActivity = (quarterKey: string, marks: { enrollmentId: string; score: number }[]) => {
+// the enrollment as activity.q<n>, with what the mark was given for as activityDetail.q<n> (removed when the student's site
+// has sent no checklist), which the student reads with the rest of it; the rules let the teacher change an enrollment freely.
+export const saveQuarterActivity = (quarterKey: string, marks: { enrollmentId: string; score: number; detail: ActivityDetail | null }[]) => {
   if (!db) throw new Error('Firebase is not configured');
   if (marks.length === 0) return Promise.resolve();
   const batch = writeBatch(db);
-  marks.forEach(m => batch.update(doc(db!, ENROLLMENTS, m.enrollmentId), { [`activity.${quarterKey}`]: m.score }));
+  marks.forEach(m =>
+    batch.update(doc(db!, ENROLLMENTS, m.enrollmentId), {
+      [`activity.${quarterKey}`]: m.score,
+      [`activityDetail.${quarterKey}`]: m.detail ?? deleteField()
+    })
+  );
   return batch.commit();
 };
 

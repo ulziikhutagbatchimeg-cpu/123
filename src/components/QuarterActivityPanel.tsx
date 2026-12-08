@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { CourseChoice } from '../context/AppContext';
 import type { Enrollment, saveQuarterActivity } from '../lib/cloud';
 import { chaptersOf, type Checklist } from '../lib/chapterChecklist';
-import { ACTIVITY_MAX, parseMark, QUARTERS, quarterKey, suggestActivity, type Quarter } from '../lib/quarterActivity';
+import { ACTIVITY_MAX, activityBreakdown, DEFAULT_UP_TO, parseMark, QUARTERS, quarterKey, suggestActivity, type Quarter } from '../lib/quarterActivity';
 
 // The teacher's activity mark of a school quarter, 0 to 10, for the students of the chosen classes (Student record). Each
 // student's mark is suggested from their checklist: every lesson passed up to the chosen chapter is the full mark (for 0620,
@@ -15,9 +15,6 @@ export interface ActivityRow {
   cls: string;
   checklist: Checklist | null;
 }
-
-// The chapter the activity counts up to, by default: 0620 chapter 4 (Electrochemistry), and chapter 4 on 9701 as well
-const DEFAULT_UP_TO = 4;
 
 export const QuarterActivityPanel: React.FC<{
   course: CourseChoice;
@@ -72,7 +69,16 @@ export const QuarterActivityPanel: React.FC<{
     if (!save || invalid > 0 || lines.length === 0) return;
     setState({ busy: true, note: null, error: null });
     try {
-      await save(key, lines.map(l => ({ enrollmentId: l.enrolment.id, score: l.mark as number })));
+      // Each mark goes with what it was given for, which the student opens on Home
+      const savedAt = new Date().toISOString();
+      await save(
+        key,
+        lines.map(l => ({
+          enrollmentId: l.enrolment.id,
+          score: l.mark as number,
+          detail: l.r.checklist ? { upTo, savedAt, chapters: activityBreakdown(l.r.checklist, upTo) } : null
+        }))
+      );
       setDrafts(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith(`${key}|`))));
       setState({
         busy: false,
@@ -108,8 +114,8 @@ export const QuarterActivityPanel: React.FC<{
       <div className="px-4 pb-4 space-y-3">
         <p className="text-xs text-slate-700">
           {mn
-            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна.`
-            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home.`}
+            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна; оноон дээр дарахад хадгалсан үеийн задаргаа (бүлэг бүрийн хичээл, алхам, сэдвийн тест, +10 ажил) гарна.`
+            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home; clicking it opens what it was given for at the time (each chapter's lessons, steps, topic tests and +10 work).`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-bold text-slate-500 uppercase">{mn ? 'Улирал' : 'Quarter'}</span>
