@@ -3,7 +3,8 @@ import { Bell } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuthUser } from '../lib/cloud';
-import { NOTICES_SEEN, readSeen, subscribeNotices, writeSeen, type Notice } from '../lib/notices';
+import { NOTICES_SEEN, readSeen, writeSeen } from '../lib/notices';
+import { useMyNotices } from '../lib/myNotices';
 
 // The teacher's newest unread notice, on Home above today's cycle: one line with its title and text, and "Read". Nothing
 // shows once every notice is read; all of them stay in the bell of the top bar (components/NoticeBell). Marking them read
@@ -13,10 +14,10 @@ export const NoticePanel: React.FC = () => {
   const { courseChoice } = useApp();
   const { user } = useAuthUser();
   const uid = user?.uid ?? null;
-  const [items, setItems] = useState<Notice[]>([]);
   const [seen, setSeen] = useState('');
 
-  useEffect(() => subscribeNotices(courseChoice, setItems, () => setItems([])), [courseChoice]);
+  // The programme's notices and the student's own (the word with each activity mark), newest first
+  const items = useMyNotices(courseChoice, mode === 'mn');
 
   useEffect(() => {
     const read = () => setSeen(uid ? readSeen(uid, courseChoice) : '');

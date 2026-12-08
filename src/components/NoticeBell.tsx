@@ -3,21 +3,23 @@ import { Bell } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useApp } from '../context/AppContext';
 import { useAuthUser } from '../lib/cloud';
-import { NOTICES_SEEN, readSeen, subscribeNotices, writeSeen, type Notice } from '../lib/notices';
+import { NOTICES_SEEN, readSeen, writeSeen } from '../lib/notices';
+import { useMyNotices } from '../lib/myNotices';
 
-// The bell in the top bar for a signed-in student: the notices of their own programme, with the count of unread ones.
+// The bell in the top bar for a signed-in student: the notices of their own programme and their own ones (lib/myNotices),
+// with the count of unread ones.
 // Opening the bell marks them read on this device. The teacher has the Notices tab instead, so the bell is not shown to the teacher.
 export const NoticeBell: React.FC = () => {
   const { mode } = useLanguage();
   const { courseChoice } = useApp();
   const { user } = useAuthUser();
   const uid = user?.uid ?? null;
-  const [items, setItems] = useState<Notice[]>([]);
   const [seen, setSeen] = useState('');
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => subscribeNotices(courseChoice, setItems, () => setItems([])), [courseChoice]);
+  // The programme's notices and the student's own (the word with each activity mark), newest first
+  const items = useMyNotices(courseChoice, mode === 'mn');
 
   // Read again when notices are marked read here or on Home (lib/notices), so the count stops at once in both
   useEffect(() => {

@@ -88,6 +88,64 @@ export const breakdownTotals = (chapters: ActivityChapter[]) => {
   };
 };
 
+// The teacher's word to the student with a mark (activityNote.q<n>): shown with the breakdown on Home and sent to the
+// student's own bell as a notice at savedAt
+export interface ActivityNote {
+  text: string;
+  savedAt: string;
+}
+export const NOTE_MAX = 500;
+// The points of one piece of bonus work: lib/lessonGate's BONUS_POINTS, not imported because lessonGate reads lib/cloud,
+// which reads this file
+const BONUS_EACH = 10;
+export const parseActivityNote = (v: unknown): ActivityNote | null => {
+  const n = v as { text?: unknown; savedAt?: unknown } | null;
+  return n && typeof n.text === 'string' && n.text.trim() !== '' && typeof n.savedAt === 'string' ? { text: n.text, savedAt: n.savedAt } : null;
+};
+
+// A word suggested for one student from their mark and breakdown (null: their site has sent no checklist): praise for the
+// full mark, how few lessons are left and where to go on for the others, and how to start for a student with none. In
+// Mongolian, as the teacher writes to the students; the teacher may change it before saving.
+export const suggestNote = (score: number, chapters: ActivityChapter[] | null, upTo: number): string => {
+  if (!chapters || chapters.length === 0)
+    return 'Сайтад ахиц чинь хараахан бүртгэгдээгүй байна. 1-р бүлгийн 1-р хичээлээс эхлээд өдөр бүр 40 минут гаргаарай. Эхний алхмаа хийвэл бусад нь амархан болно — чадна шүү!';
+  const sum = breakdownTotals(chapters);
+  const left = sum.lessons.total - sum.lessons.done;
+  const at = chapters.find(ch => ch.lessons.done < ch.lessons.total);
+  const where = at ? `${at.n}-р бүлгийн ${at.lessons.done + 1}-р хичээл` : '';
+  const bonusPoints = sum.bonus.done * BONUS_EACH;
+  const bonusWord =
+    sum.bonus.total > 0 && sum.bonus.done >= sum.bonus.total
+      ? ' +10 ажлуудыг ч бүгдийг нь хийсэн нь гайхалтай.'
+      : sum.bonus.done * 2 >= sum.bonus.total && sum.bonus.done > 0
+        ? ` +10 ажлыг идэвхтэй хийсэн нь сайшаалтай (${bonusPoints} оноо).`
+        : '';
+  if (score >= ACTIVITY_MAX) {
+    const topicsLeft = sum.topics.total - sum.topics.done;
+    const topicWord = topicsLeft > 0 ? ` Сэдвийн тестээс ${topicsLeft} нь үлдсэн байна — тэдгээрийг өгвөл мэдлэгээ бүр баталгаажуулна.` : '';
+    const moreBonus = bonusWord === '' && sum.bonus.total > 0 ? ' Симуляц, бүх дасгал зэрэг +10 ажлыг хийвэл ойлголт чинь улам гүнзгийрнэ.' : '';
+    return `Баяр хүргэе! 1–${upTo}-р бүлгийн бүх ${sum.lessons.total} хичээлээ давж, улирлын идэвхийн дээд оноо авлаа.${bonusWord}${topicWord}${moreBonus} Ингээд үргэлжлүүлээрэй!`;
+  }
+  if (score >= 7)
+    return `Сайн байна! ${sum.lessons.done}/${sum.lessons.total} хичээл давжээ. Дахиад ердөө ${left} хичээл үлдлээ — ${where}ээс үргэлжлүүлээд дуусгавал 10 оноо болно.${bonusWord} Дахиад жаахан хичээгээрэй!`;
+  if (score >= 4) {
+    const opening = sum.lessons.done * 2 >= sum.lessons.total ? 'Хагас замаа туулжээ' : 'Сайн ахиж байна';
+    return `${opening} — ${sum.lessons.done}/${sum.lessons.total} хичээл давсан байна. Одоо ${where} дээр явж байна. Өдөр бүр нэг хичээл хийвэл үлдсэн ${left} хичээлээ ${left} хоногт дуусгана.${bonusWord} Хичээгээрэй, чадна!`;
+  }
+  if (sum.lessons.done > 0) {
+    // A chapter whose every lesson is passed is named: a real first step
+    const whole = chapters.filter(ch => ch.lessons.total > 0 && ch.lessons.done >= ch.lessons.total).map(ch => ch.n);
+    const opening =
+      whole.length > 0
+        ? `${whole.join(', ')}-р бүлгээ бүрэн дуусгасан нь сайн эхлэл (${sum.lessons.done} хичээл).`
+        : `Эхлэл тавьжээ — ${sum.lessons.done} хичээл давсан нь сайн.`;
+    return `${opening} Одоо ${where}ээс үргэлжлүүлээрэй. Өдөр бүр тогтмол 40 минут гаргавал хурдан ахина.${bonusWord} Дахиад хичээгээрэй!`;
+  }
+  if (sum.steps.done > 0)
+    return `Хичээлийн алхмуудаа хийж эхэлсэн нь сайн (${sum.steps.done} алхам). Одоо гарах билетээ өгч, эхний хичээлээ давахыг зорь. Чадна шүү!`;
+  return 'Одоогоор давсан хичээл алга байна. 1-р бүлгийн 1-р хичээлээс эхэлж, өдөр бүр 40 минут гаргаарай. Асуух зүйл байвал багшаасаа асуугаарай — чамд туслахад бэлэн!';
+};
+
 // A breakdown as Firestore returns it, or null when it is not one
 const tallyFrom = (v: unknown): Tally | null => {
   const t = v as { done?: unknown; total?: unknown } | null;

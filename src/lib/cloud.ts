@@ -18,7 +18,7 @@ import { auth, db, googleProvider, storage, TEACHER_EMAIL } from './firebase';
 import type { StudentReport } from '../data/progressReport';
 import type { ResultItem, ResultSummaries, StoredResult } from './resultSync';
 import { DEFAULT_PROGRAMME_CHAPTERS, type ProgrammeChapters } from './programmeChapters';
-import { parseActivityDetail, type ActivityDetail } from './quarterActivity';
+import { parseActivityDetail, parseActivityNote, type ActivityDetail, type ActivityNote } from './quarterActivity';
 
 const STUDENTS = 'students';
 
@@ -202,6 +202,8 @@ export interface Enrollment {
   activity: Record<string, number>;
   // What each mark was given for, by the same quarter key: saved with the mark, opened by the student on Home
   activityDetail: Record<string, ActivityDetail>;
+  // The teacher's word to the student with each mark, by the same quarter key: shown on Home and in the student's bell
+  activityNote: Record<string, ActivityNote>;
   name: string;
   requestedAt: string;
   decidedAt?: string;
@@ -238,6 +240,15 @@ const toEnrollment = (id: string, data: Record<string, unknown>): Enrollment => 
           })
         )
       : {},
+  activityNote:
+    data.activityNote && typeof data.activityNote === 'object'
+      ? Object.fromEntries(
+          Object.entries(data.activityNote as Record<string, unknown>).flatMap(([k, v]) => {
+            const note = parseActivityNote(v);
+            return note ? [[k, note] as const] : [];
+          })
+        )
+      : {},
   name: String(data.name ?? 'Student'),
   requestedAt: String(data.requestedAt ?? ''),
   decidedAt: typeof data.decidedAt === 'string' ? data.decidedAt : undefined
@@ -267,15 +278,20 @@ export const setChapterAccess = (enrollment: Enrollment, chapterIds: string[], m
 
 // The teacher saves the activity marks of one school quarter (lib/quarterActivity), one per enrollment, in one write. Kept on
 // the enrollment as activity.q<n>, with what the mark was given for as activityDetail.q<n> (removed when the student's site
-// has sent no checklist), which the student reads with the rest of it; the rules let the teacher change an enrollment freely.
-export const saveQuarterActivity = (quarterKey: string, marks: { enrollmentId: string; score: number; detail: ActivityDetail | null }[]) => {
+// has sent no checklist) and the teacher's word as activityNote.q<n> (removed when empty), which the student reads with the
+// rest of it; the rules let the teacher change an enrollment freely.
+export const saveQuarterActivity = (
+  quarterKey: string,
+  marks: { enrollmentId: string; score: number; detail: ActivityDetail | null; note: ActivityNote | null }[]
+) => {
   if (!db) throw new Error('Firebase is not configured');
   if (marks.length === 0) return Promise.resolve();
   const batch = writeBatch(db);
   marks.forEach(m =>
     batch.update(doc(db!, ENROLLMENTS, m.enrollmentId), {
       [`activity.${quarterKey}`]: m.score,
-      [`activityDetail.${quarterKey}`]: m.detail ?? deleteField()
+      [`activityDetail.${quarterKey}`]: m.detail ?? deleteField(),
+      [`activityNote.${quarterKey}`]: m.note ?? deleteField()
     })
   );
   return batch.commit();

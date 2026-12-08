@@ -12,12 +12,14 @@ import {
   quarterKey,
   type ActivityChapter,
   type ActivityDetail,
+  type ActivityNote,
   type Quarter,
   type Tally
 } from '../lib/quarterActivity';
 import { ChevronDown, Target } from 'lucide-react';
 
-// The teacher's activity mark of each quarter on Home, the student's own only. Pressing a mark opens what it was given for:
+// The teacher's activity mark of each quarter on Home, the student's own only. Pressing a mark opens the teacher's word with it
+// (also sent to the student's bell, lib/myNotices) and what it was given for:
 // the breakdown the teacher's page saved with it (each chapter's lessons passed, which the mark counts, the lesson steps,
 // the end-of-topic tests and the +10 bonus work), and the rule. A mark saved before the breakdown was kept shows the
 // student's checklist as it is now instead, and says so.
@@ -32,9 +34,10 @@ export const ActivityMarks: React.FC<{
   course: CourseChoice;
   activity: Record<string, number>;
   details: Record<string, ActivityDetail>;
+  notes: Record<string, ActivityNote>;
   checklist: Checklist;
   mn: boolean;
-}> = ({ course, activity, details, checklist, mn }) => {
+}> = ({ course, activity, details, notes, checklist, mn }) => {
   const [open, setOpen] = useState<Quarter | null>(null);
   const t = (en: string, m: string) => (mn ? m : en);
   const marks = QUARTERS.flatMap(q => {
@@ -49,7 +52,8 @@ export const ActivityMarks: React.FC<{
   };
 
   const opened = marks.find(([q]) => q === open);
-  const saved = opened ? details[quarterKey(opened[0])] : undefined;
+  const saved = opened ? details?.[quarterKey(opened[0])] : undefined;
+  const note = opened ? notes?.[quarterKey(opened[0])] : undefined;
   const upTo = saved?.upTo ?? DEFAULT_UP_TO;
   const live = checklist.chapters.length > 0 ? activityBreakdown(checklist, upTo) : [];
   const rows: ActivityChapter[] = saved?.chapters ?? live;
@@ -94,6 +98,13 @@ export const ActivityMarks: React.FC<{
           <p className="text-sm font-bold">
             {t(`Quarter ${opened[0]} activity ${opened[1]}/${ACTIVITY_MAX}: what it is made of`, `${opened[0]}-р улирлын идэвх ${opened[1]}/${ACTIVITY_MAX}: задаргаа`)}
           </p>
+          {/* The teacher's word with the mark, also sent to the student's bell */}
+          {note && (
+            <div className="rounded-lg border-l-4 border-emerald-500 bg-emerald-50 px-3 py-2 text-sm text-slate-800 dark:bg-emerald-950/40 dark:text-slate-100">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{t('Your teacher says', 'Багшийн үг')}</div>
+              <p className="mt-0.5 whitespace-pre-line">{note.text}</p>
+            </div>
+          )}
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {saved
               ? t(

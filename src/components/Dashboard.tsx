@@ -303,7 +303,7 @@ export const Dashboard: React.FC = () => {
         {/* The teacher's activity mark of each quarter saved so far (lib/quarterActivity), the student's own only; pressing
             one opens what it was given for */}
         {enrollment && (
-          <ActivityMarks course={courseChoice} activity={enrollment.activity} details={enrollment.activityDetail} checklist={checklist} mn={mn} />
+          <ActivityMarks course={courseChoice} activity={enrollment.activity} details={enrollment.activityDetail} notes={enrollment.activityNote} checklist={checklist} mn={mn} />
         )}
       </div>
 

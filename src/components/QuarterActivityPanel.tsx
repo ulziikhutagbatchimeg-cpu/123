@@ -2,7 +2,18 @@ import React, { useMemo, useState } from 'react';
 import type { CourseChoice } from '../context/AppContext';
 import type { Enrollment, saveQuarterActivity } from '../lib/cloud';
 import { chaptersOf, type Checklist } from '../lib/chapterChecklist';
-import { ACTIVITY_MAX, activityBreakdown, DEFAULT_UP_TO, parseMark, QUARTERS, quarterKey, suggestActivity, type Quarter } from '../lib/quarterActivity';
+import {
+  ACTIVITY_MAX,
+  activityBreakdown,
+  DEFAULT_UP_TO,
+  NOTE_MAX,
+  parseMark,
+  QUARTERS,
+  quarterKey,
+  suggestActivity,
+  suggestNote,
+  type Quarter
+} from '../lib/quarterActivity';
 
 // The teacher's activity mark of a school quarter, 0 to 10, for the students of the chosen classes (Student record). Each
 // student's mark is suggested from their checklist: every lesson passed up to the chosen chapter is the full mark (for 0620,
@@ -48,12 +59,20 @@ export const QuarterActivityPanel: React.FC<{
   const lines = list.map(r => {
     const enrolment = enrolmentOf.get(r.uid)!;
     const suggestion = suggestActivity(r.checklist, upTo);
+    const breakdown = r.checklist ? activityBreakdown(r.checklist, upTo) : null;
     const saved = enrolment.activity[key];
     const draftKey = `${key}|${r.uid}`;
     const text = drafts[draftKey] ?? String(saved ?? suggestion?.score ?? 0);
-    return { r, enrolment, suggestion, saved, draftKey, text, mark: parseMark(text) };
+    const mark = parseMark(text);
+    // The word to the student: the one typed, else the one saved, else one suggested from the mark and the breakdown
+    const noteKey = `${key}|${r.uid}|note`;
+    const noteSaved = enrolment.activityNote[key]?.text;
+    const noteSuggested = suggestNote(mark ?? suggestion?.score ?? 0, breakdown, upTo);
+    const noteText = drafts[noteKey] ?? noteSaved ?? noteSuggested;
+    return { r, enrolment, suggestion, breakdown, saved, draftKey, text, mark, noteKey, noteSaved, noteSuggested, noteText };
   });
   const invalid = lines.filter(l => l.mark === null).length;
+  const tooLong = lines.filter(l => l.noteText.length > NOTE_MAX).length;
   const savedCount = lines.filter(l => l.saved !== undefined).length;
 
   const toggleClass = (c: string) => setPicked(chosen.includes(c) ? chosen.filter(x => x !== c) : [...chosen, c]);
@@ -65,18 +84,29 @@ export const QuarterActivityPanel: React.FC<{
       });
       return next;
     });
+  // Every word back to the one suggested for the student's mark as it stands
+  const useSuggestedNotes = () =>
+    setDrafts(prev => {
+      const next = { ...prev };
+      lines.forEach(l => {
+        next[l.noteKey] = suggestNote(l.mark ?? l.suggestion?.score ?? 0, l.breakdown, upTo);
+      });
+      return next;
+    });
   const saveAll = async () => {
-    if (!save || invalid > 0 || lines.length === 0) return;
+    if (!save || invalid > 0 || tooLong > 0 || lines.length === 0) return;
     setState({ busy: true, note: null, error: null });
     try {
-      // Each mark goes with what it was given for, which the student opens on Home
+      // Each mark goes with what it was given for and the teacher's word, which the student opens on Home and gets in
+      // their bell
       const savedAt = new Date().toISOString();
       await save(
         key,
         lines.map(l => ({
           enrollmentId: l.enrolment.id,
           score: l.mark as number,
-          detail: l.r.checklist ? { upTo, savedAt, chapters: activityBreakdown(l.r.checklist, upTo) } : null
+          detail: l.breakdown ? { upTo, savedAt, chapters: l.breakdown } : null,
+          note: l.noteText.trim() ? { text: l.noteText.trim(), savedAt } : null
         }))
       );
       setDrafts(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith(`${key}|`))));
@@ -84,8 +114,8 @@ export const QuarterActivityPanel: React.FC<{
         busy: false,
         error: null,
         note: mn
-          ? `${lines.length} сурагчийн ${quarter}-р улирлын идэвхийг хадгаллаа. Сурагч бүр нүүр хуудсандаа өөрийн оноогоо харна.`
-          : `Saved the quarter ${quarter} activity of ${lines.length} students. Each student sees their own mark on Home.`
+          ? `${lines.length} сурагчийн ${quarter}-р улирлын идэвхийг хадгаллаа. Сурагч бүр нүүр хуудсандаа өөрийн оноо, задаргаагаа харж, багшийн үгийг хонхондоо мэдэгдлээр авна.`
+          : `Saved the quarter ${quarter} activity of ${lines.length} students. Each student sees their own mark and breakdown on Home, and gets your word as a notice in their bell.`
       });
       onSaved();
     } catch (e) {
@@ -114,8 +144,8 @@ export const QuarterActivityPanel: React.FC<{
       <div className="px-4 pb-4 space-y-3">
         <p className="text-xs text-slate-700">
           {mn
-            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна; оноон дээр дарахад хадгалсан үеийн задаргаа (бүлэг бүрийн хичээл, алхам, сэдвийн тест, +10 ажил) гарна.`
-            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home; clicking it opens what it was given for at the time (each chapter's lessons, steps, topic tests and +10 work).`}
+            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна; оноон дээр дарахад хадгалсан үеийн задаргаа (бүлэг бүрийн хичээл, алхам, сэдвийн тест, +10 ажил) гарна. «Сурагчид хэлэх үг»-ийг сурагч бүрийн тоонд тохируулж санал болгосон, засаж болно; хадгалахад тухайн сурагчид л хонхоор мэдэгдэл болж очно.`
+            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home; clicking it opens what it was given for at the time (each chapter's lessons, steps, topic tests and +10 work). The word to each student is suggested from their own numbers and may be changed; saving sends it to that student alone, as a notice in their bell.`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-bold text-slate-500 uppercase">{mn ? 'Улирал' : 'Quarter'}</span>
@@ -153,6 +183,7 @@ export const QuarterActivityPanel: React.FC<{
                 <th className={th}>{mn ? 'Санал' : 'Suggested'}</th>
                 <th className={th}>{mn ? `Оноо (0–${ACTIVITY_MAX})` : `Mark (0–${ACTIVITY_MAX})`}</th>
                 <th className={th}>{mn ? 'Хадгалсан' : 'Saved'}</th>
+                <th className={th}>{mn ? 'Сурагчид хэлэх үг (мэдэгдлээр очно)' : 'Word to the student (sent as a notice)'}</th>
               </tr>
             </thead>
             <tbody>
@@ -178,11 +209,22 @@ export const QuarterActivityPanel: React.FC<{
                   <td className={`${td} ${l.saved !== undefined && l.saved === l.mark ? 'text-emerald-700 font-bold' : 'text-slate-500'}`}>
                     {l.saved !== undefined ? `${l.saved}/${ACTIVITY_MAX}` : '—'}
                   </td>
+                  <td className="px-2 py-1.5 align-top">
+                    <textarea
+                      value={l.noteText}
+                      rows={3}
+                      onChange={e => setDrafts(prev => ({ ...prev, [l.noteKey]: e.target.value }))}
+                      aria-label={mn ? `${l.r.name}: сурагчид хэлэх үг` : `${l.r.name}: word to the student`}
+                      className={`w-80 min-w-[16rem] px-2 py-1 rounded border text-xs leading-snug ${
+                        l.noteText.length > NOTE_MAX ? 'border-rose-500 bg-rose-50' : l.noteSaved !== undefined && l.noteSaved === l.noteText ? 'border-emerald-300' : 'border-slate-300'
+                      }`}
+                    />
+                  </td>
                 </tr>
               ))}
               {lines.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-3 py-4 text-center text-xs text-slate-500">
+                  <td colSpan={8} className="px-3 py-4 text-center text-xs text-slate-500">
                     {mn ? 'Сонгосон ангид бүртгэлтэй сурагч алга.' : 'No enrolled students in the classes chosen.'}
                   </td>
                 </tr>
@@ -195,7 +237,7 @@ export const QuarterActivityPanel: React.FC<{
           <button
             type="button"
             onClick={saveAll}
-            disabled={!save || state.busy || invalid > 0 || lines.length === 0}
+            disabled={!save || state.busy || invalid > 0 || tooLong > 0 || lines.length === 0}
             className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {state.busy
@@ -205,9 +247,17 @@ export const QuarterActivityPanel: React.FC<{
           <button type="button" onClick={useSuggestions} className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
             {mn ? 'Саналын оноог бүгдэд нь тавих' : 'Use the suggested marks'}
           </button>
+          <button type="button" onClick={useSuggestedNotes} className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            {mn ? 'Санал болгох үгийг бүгдэд нь тавих' : 'Use the suggested words'}
+          </button>
           {invalid > 0 && (
             <span className="text-xs font-bold text-rose-700">
               {mn ? `${invalid} оноо 0–${ACTIVITY_MAX} бүхэл тоо биш байна.` : `${invalid} mark(s) are not whole numbers from 0 to ${ACTIVITY_MAX}.`}
+            </span>
+          )}
+          {tooLong > 0 && (
+            <span className="text-xs font-bold text-rose-700">
+              {mn ? `${tooLong} үг ${NOTE_MAX} тэмдэгтээс урт байна.` : `${tooLong} word(s) are longer than ${NOTE_MAX} characters.`}
             </span>
           )}
           {state.note && <span className="text-xs font-bold text-emerald-700">{state.note}</span>}
