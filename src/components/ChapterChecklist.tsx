@@ -154,7 +154,15 @@ export const ChapterChecklist: React.FC<{
                       <span className="mr-1 text-slate-400">{isOpen ? '▼' : '▶'}</span>
                       {ch.number}. {t(ch.title, mn)}
                     </td>
-                    <td className="px-2 py-2"><Count done={ch.lessons.filter(r => r.passed).length} total={ch.lessons.length} /></td>
+                    <td className="px-2 py-2">
+                      {/* The lessons of a chapter the teacher opened are not required: counted apart, as optional */}
+                      <Count done={ch.lessons.filter(r => r.passed).length} total={ch.lessons.filter(r => !r.optional).length} />
+                      {ch.lessons.some(r => r.optional) && (
+                        <span className="ml-1 whitespace-nowrap text-[10px] text-slate-500">
+                          {mn ? `+${ch.lessons.filter(r => r.optional).length} заавал биш` : `+${ch.lessons.filter(r => r.optional).length} optional`}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-2 py-2"><Count done={ch.topics.filter(x => x.passed).length} total={ch.topics.length} /></td>
                     <td className="px-2 py-2"><Count done={ch.lo?.rated ?? 0} total={ch.lo?.total ?? 0} /></td>
                     <td className="px-2 py-2"><Count done={ch.kw?.rated ?? 0} total={ch.kw?.total ?? 0} /></td>
@@ -187,11 +195,16 @@ const ChapterDetail: React.FC<{ ch: ChapterRow; mn: boolean; onGo?: (chapter: Ch
         {ch.lessons.map(r => {
           const exit = exitLine(r, mn);
           return (
-            <div key={r.def.key} className={`rounded-lg border p-2 ${r.passed ? 'border-emerald-300 bg-emerald-50/60' : r.open ? 'border-amber-300 bg-white' : 'border-slate-200 bg-slate-100'}`}>
+            <div key={r.def.key} className={`rounded-lg border p-2 ${r.passed ? 'border-emerald-300 bg-emerald-50/60' : r.optional ? 'border-slate-200 bg-white' : r.open ? 'border-amber-300 bg-white' : 'border-slate-200 bg-slate-100'}`}>
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-900">
                 <span>{r.passed ? '✅' : r.open ? '▶️' : '🔒'}</span>
                 <span>{t(r.def.code, mn)}</span>
                 {r.def.code.en.startsWith('L') && <span className="font-normal text-slate-700">{t(r.def.title, mn)}</span>}
+                {r.optional && (
+                  <span className="rounded bg-slate-100 px-1 text-[10px] font-semibold text-slate-600">
+                    {mn ? 'Багш нээсэн · заавал биш' : 'Opened by the teacher · optional'}
+                  </span>
+                )}
                 <span className="ml-auto font-mono">{r.score !== null ? `${Math.round(r.score)}%` : '—'}</span>
               </div>
               {!r.open ? (

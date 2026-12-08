@@ -218,6 +218,7 @@ export interface LessonRow {
   score: number | null; // null: the exit ticket has not been taken
   passed: boolean;
   open: boolean; // the lesson can be studied now
+  optional: boolean; // a lesson of a chapter the teacher opened, not passed and not keeping the next chapter closed: not required
   parts: PartStatus[];
 }
 
@@ -299,6 +300,17 @@ export const buildChecklist = (
     if (!closedChapters.has(l.chapterId) && (!l.gated || allOpen || openedChapters.has(l.chapterId) || startsHere || previousPassed)) openKeys.add(l.key);
     if (l.gated) previousPassed = passed;
   });
+  // Whether a gated lesson keeps the gated lesson after it closed: that one is not open yet (no full access, its chapter not
+  // opened by the teacher) and its chapter is not closed. A lesson outside the order keeps nothing closed.
+  const keepsNextClosed = (key: string): boolean => {
+    const at = lessons.findIndex(l => l.key === key);
+    if (!lessons[at]?.gated) return false;
+    const after = lessons.slice(at + 1).find(l => l.gated);
+    return !!after && !openKeys.has(after.key) && !closedChapters.has(after.chapterId);
+  };
+  // In a chapter the teacher opened, the lessons are the student's choice: they are not counted as work left, and the student
+  // is not sent back to them. Only its lesson that keeps the next chapter closed (its last one) is asked for.
+  const optional = (chapterId: string, key: string, passed: boolean) => openedChapters.has(chapterId) && !passed && !keepsNextClosed(key);
 
   const chapters: ChapterRow[] = chaptersOf(course).map(ch => {
     const sc = selfCheck[ch.id];
@@ -308,11 +320,13 @@ export const buildChecklist = (
       .map(l => {
         const score = typeof state.scores[l.key] === 'number' ? state.scores[l.key] : null;
         const doneParts = new Set(state.parts[l.key] ?? []);
+        const passed = (score ?? -1) > PASS_ABOVE;
         return {
           def: l,
           score,
-          passed: (score ?? -1) > PASS_ABOVE,
+          passed,
           open: openKeys.has(l.key),
+          optional: optional(ch.id, l.key, passed),
           parts: l.parts.map(p => ({ ...p, done: p.id === 'selfcheck' ? chapterRated : doneParts.has(p.id) }))
         };
       });
@@ -330,9 +344,10 @@ export const buildChecklist = (
     const lo = sc?.lo && sc.lo.total > 0 ? sc.lo : null;
     const kw = sc?.kw && sc.kw.total > 0 ? sc.kw : null;
     // What the chapter asks for: its lessons passed and its topic tests passed. The self-check, the simulations and the
-    // whole practice sets are bonus work.
-    const total = rows.length + topics.length;
-    const done = rows.filter(r => r.passed).length + topics.filter(t => t.passed).length;
+    // whole practice sets are bonus work, and so are the lessons of a chapter the teacher opened (optional above).
+    const required = rows.filter(r => !r.optional);
+    const total = required.length + topics.length;
+    const done = required.filter(r => r.passed).length + topics.filter(t => t.passed).length;
     const bonusParts = rows.flatMap(r => r.parts.filter(p => p.bonus));
     const bonus = bonusParts.filter(p => p.done).length * BONUS_POINTS;
     const bonusTotal = bonusParts.length * BONUS_POINTS;
@@ -342,7 +357,8 @@ export const buildChecklist = (
       (lo?.rated ?? 0) > 0 ||
       (kw?.rated ?? 0) > 0;
     const anyOpen = rows.length === 0 || rows.some(r => r.open);
-    const finished = total > 0 && done >= total;
+    // An opened chapter whose lessons are all optional and which has no topic tests asks for nothing: it counts as done
+    const finished = (total > 0 || openedChapters.has(ch.id)) && done >= total;
     const status: ChapterStatus = finished ? 'done' : closedChapters.has(ch.id) ? 'locked' : started ? 'doing' : anyOpen ? 'todo' : 'locked';
     return {
       chapterId: ch.id,
@@ -362,23 +378,22 @@ export const buildChecklist = (
   });
 
   // The next thing to do: the first open gated lesson not passed (it keeps the next one closed), else the first open lesson
-  // not passed, else the first chapter not finished. When the teacher started a chapter, the search begins there.
+  // not passed, else the first chapter not finished. When the teacher started a chapter, the search begins there. The lessons
+  // of a chapter the teacher opened are skipped, except the one that keeps the next chapter closed.
   let next: NextStep | null = null;
   const startAt = chapters.findIndex(c => startedChapters.has(c.chapterId));
   for (const ch of startAt > 0 ? [...chapters.slice(startAt), ...chapters.slice(0, startAt)] : chapters) {
-    const row = ch.lessons.find(r => r.def.gated && r.open && !r.passed);
+    const row = ch.lessons.find(r => r.def.gated && r.open && !r.passed && !r.optional);
     if (row) {
       // It keeps the next lesson closed only when that lesson is not open already (full access, or a chapter the teacher
       // opened) and the teacher has not closed its chapter
-      const at = lessons.findIndex(l => l.key === row.def.key);
-      const after = lessons.slice(at + 1).find(l => l.gated);
-      next = { chapter: ch, lesson: row, blocking: !!after && !openKeys.has(after.key) && !closedChapters.has(after.chapterId) };
+      next = { chapter: ch, lesson: row, blocking: keepsNextClosed(row.def.key) };
       break;
     }
   }
   if (!next) {
     for (const ch of chapters) {
-      const row = ch.lessons.find(r => r.open && !r.passed);
+      const row = ch.lessons.find(r => r.open && !r.passed && !r.optional);
       if (row) {
         next = { chapter: ch, lesson: row, blocking: false };
         break;
