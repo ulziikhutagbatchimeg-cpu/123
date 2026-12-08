@@ -197,6 +197,8 @@ export interface Enrollment {
   openChapters: string[];
   closedChapters: string[];
   startChapters: string[];
+  // The teacher's activity mark of each school quarter, 0 to 10, by quarter key (q1 to q4; lib/quarterActivity)
+  activity: Record<string, number>;
   name: string;
   requestedAt: string;
   decidedAt?: string;
@@ -218,6 +220,12 @@ const toEnrollment = (id: string, data: Record<string, unknown>): Enrollment => 
   openChapters: Array.isArray(data.openChapters) ? data.openChapters.filter((c): c is string => typeof c === 'string') : [],
   closedChapters: Array.isArray(data.closedChapters) ? data.closedChapters.filter((c): c is string => typeof c === 'string') : [],
   startChapters: Array.isArray(data.startChapters) ? data.startChapters.filter((c): c is string => typeof c === 'string') : [],
+  activity:
+    data.activity && typeof data.activity === 'object'
+      ? Object.fromEntries(
+          Object.entries(data.activity as Record<string, unknown>).filter((e): e is [string, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))
+        )
+      : {},
   name: String(data.name ?? 'Student'),
   requestedAt: String(data.requestedAt ?? ''),
   decidedAt: typeof data.decidedAt === 'string' ? data.decidedAt : undefined
@@ -243,6 +251,17 @@ export const setChapterAccess = (enrollment: Enrollment, chapterIds: string[], m
     startChapters: mode === 'start' ? arrayUnion(...chapterIds) : arrayRemove(...chapterIds),
     closedChapters: mode === 'closed' ? arrayUnion(...chapterIds) : arrayRemove(...chapterIds)
   });
+};
+
+// The teacher saves the activity marks of one school quarter (lib/quarterActivity), one per enrollment, in one write. Kept on
+// the enrollment as activity.q<n>, which the student reads with the rest of it; the rules let the teacher change an
+// enrollment freely.
+export const saveQuarterActivity = (quarterKey: string, marks: { enrollmentId: string; score: number }[]) => {
+  if (!db) throw new Error('Firebase is not configured');
+  if (marks.length === 0) return Promise.resolve();
+  const batch = writeBatch(db);
+  marks.forEach(m => batch.update(doc(db!, ENROLLMENTS, m.enrollmentId), { [`activity.${quarterKey}`]: m.score }));
+  return batch.commit();
 };
 
 // The chapters the teacher opens or closes for every student of one programme (lib/programmeChapters): one document per

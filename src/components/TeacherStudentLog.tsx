@@ -11,6 +11,7 @@ import { classTone } from '../lib/classTone';
 import {
   loadEnrollments,
   loadRecentResults,
+  saveQuarterActivity,
   saveResultFeedback,
   subscribeStudentResults,
   subscribeStudentSummaries,
@@ -22,6 +23,7 @@ import { programmeKey, withProgramme, type ProgrammeChapters } from '../lib/prog
 import { dayKey, type CourseSummary, type DayTally, type Mark, type StoredResult } from '../lib/resultSync';
 import { buildChecklist, type Checklist } from '../lib/chapterChecklist';
 import { ChapterChecklist } from './ChapterChecklist';
+import { QuarterActivityPanel } from './QuarterActivityPanel';
 import { REASON_IDS, REASON_TEXT, bandLabel, calibrationOf, reflectionTotals, type ReflectionRecord, type ReflectionTotals } from '../lib/reflection';
 import { GOOD_TEXT, HARD_TEXT, NEXT_TEXT, type NextId, type WeekReflection } from '../lib/weekReflection';
 import type { ObjectiveGoal } from '../lib/objectiveGoal';
@@ -206,13 +208,15 @@ export interface LogSource {
   subscribeResults: typeof subscribeStudentResults;
   saveFeedback: typeof saveResultFeedback;
   loadResults?: typeof loadRecentResults; // one student's newest results, read once (for a summary sent by an older version)
+  saveActivity?: typeof saveQuarterActivity; // the quarter's activity marks onto the enrollments
 }
 const CLOUD: LogSource = {
   subscribeSummaries: subscribeStudentSummaries,
   loadEnrolments: loadEnrollments,
   subscribeResults: subscribeStudentResults,
   saveFeedback: saveResultFeedback,
-  loadResults: loadRecentResults
+  loadResults: loadRecentResults,
+  saveActivity: saveQuarterActivity
 };
 
 // A summary sent by a version of the site older than the student record has neither the time of the last work nor the
@@ -415,13 +419,14 @@ const StudentLog: React.FC = () => {
     [source]
   );
 
-  // The enrolments, for each student's name and class
+  // The enrolments, for each student's name and class (read again once the quarter's activity marks are saved on them)
+  const [enrolmentsRead, setEnrolmentsRead] = useState(0);
   useEffect(() => {
     source
       .loadEnrolments()
       .then(setEnrolments)
       .catch(e => setLoadError(String((e as { code?: string }).code ?? (e as Error).message)));
-  }, [source]);
+  }, [source, enrolmentsRead]);
 
   // The students whose summary of this programme was sent by an older version: their results, read once, fill it in
   const [fromOld, setFromOld] = useState<Record<string, Pick<CourseSummary, 'daily' | 'marks' | 'lastActiveAt'>>>({});
@@ -656,6 +661,16 @@ const StudentLog: React.FC = () => {
           </p>
         )}
       </div>
+
+      {/* The quarter's activity mark, 0 to 10, suggested from each student's checklist and saved for the students to see */}
+      <QuarterActivityPanel
+        course={courseChoice}
+        rows={rows}
+        enrolments={enrolments}
+        save={source.saveActivity}
+        onSaved={() => setEnrolmentsRead(n => n + 1)}
+        mn={mn}
+      />
 
       {/* The class's self-assessment in the period: how close the students' guesses were to their scores, and the reasons
           they gave. The theory's words are for the teacher only. */}

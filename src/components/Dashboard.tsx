@@ -18,6 +18,7 @@ import { PASS_ABOVE } from '../lib/chapterChecklist';
 import { useStudyDays } from '../lib/studyTime';
 import { dayKey } from '../lib/resultSync';
 import { useAuthUser, useEnrollment, isTeacher } from '../lib/cloud';
+import { ACTIVITY_MAX, QUARTERS, quarterKey } from '../lib/quarterActivity';
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Clock, ListChecks, Target, TicketCheck } from 'lucide-react';
 
 // The home page is today's cycle of self-directed study, the same on every programme: 1 Plan (the week's decision, how
@@ -111,6 +112,11 @@ export const Dashboard: React.FC = () => {
   const { user } = useAuthUser();
   const enrollment = useEnrollment(user && !isTeacher(user) ? user.uid : undefined, courseChoice);
   const name = (enrollment?.name || user?.displayName || '').trim();
+  // The teacher's activity mark of each quarter, as [quarter number, mark], in order
+  const activityMarks = QUARTERS.flatMap(q => {
+    const score = enrollment?.activity?.[quarterKey(q)];
+    return typeof score === 'number' ? [[q, score] as const] : [];
+  });
   const now = new Date();
   const dateLine = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}, ${(mn ? WEEKDAY_MN : WEEKDAY_EN)[now.getDay()]}`;
   // The checklist of the programme: its next step is the card to continue; its objectives give the self-check number
@@ -299,6 +305,23 @@ export const Dashboard: React.FC = () => {
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {courseLine} · {dateLine}
         </p>
+        {/* The teacher's activity mark of each quarter saved so far (lib/quarterActivity), the student's own only */}
+        {activityMarks.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {activityMarks.map(([q, score]) => (
+              <span
+                key={q}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200"
+              >
+                <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                {t(`Quarter ${q} activity:`, `${q}-р улирлын идэвх:`)}
+                <b>
+                  {score}/{ACTIVITY_MAX}
+                </b>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* The first visit: what self-directed study means here, at a glance (a heading and three numbered points), until

@@ -1,0 +1,218 @@
+import React, { useMemo, useState } from 'react';
+import type { CourseChoice } from '../context/AppContext';
+import type { Enrollment, saveQuarterActivity } from '../lib/cloud';
+import { chaptersOf, type Checklist } from '../lib/chapterChecklist';
+import { ACTIVITY_MAX, parseMark, QUARTERS, quarterKey, suggestActivity, type Quarter } from '../lib/quarterActivity';
+
+// The teacher's activity mark of a school quarter, 0 to 10, for the students of the chosen classes (Student record). Each
+// student's mark is suggested from their checklist: every lesson passed up to the chosen chapter is the full mark (for 0620,
+// chapter 4 Electrochemistry), otherwise the share of those lessons passed. The teacher may change any mark, then saves them
+// all at once onto the students' enrollments; each student then sees their mark on Home.
+
+export interface ActivityRow {
+  uid: string;
+  name: string;
+  cls: string;
+  checklist: Checklist | null;
+}
+
+// The chapter the activity counts up to, by default: 0620 chapter 4 (Electrochemistry), and chapter 4 on 9701 as well
+const DEFAULT_UP_TO = 4;
+
+export const QuarterActivityPanel: React.FC<{
+  course: CourseChoice;
+  rows: ActivityRow[];
+  enrolments: Enrollment[];
+  save?: typeof saveQuarterActivity;
+  onSaved: () => void;
+  mn: boolean;
+}> = ({ course, rows, enrolments, save, onSaved, mn }) => {
+  const [quarter, setQuarter] = useState<Quarter>(1);
+  const [upTo, setUpTo] = useState(DEFAULT_UP_TO);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [state, setState] = useState<{ busy: boolean; note: string | null; error: string | null }>({ busy: false, note: null, error: null });
+  const key = quarterKey(quarter);
+  const chapters = chaptersOf(course);
+
+  // The students who can be marked: enrolled in this programme (approved or paused)
+  const enrolmentOf = useMemo(
+    () => new Map(enrolments.filter(e => e.programme === course && (e.status === 'approved' || e.status === 'suspended')).map(e => [e.uid, e] as const)),
+    [enrolments, course]
+  );
+  const markable = rows.filter(r => enrolmentOf.has(r.uid));
+  const classes = [...new Set(markable.map(r => r.cls))].sort();
+  // By default the grade-10 classes when there are any, else every class
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const chosen = picked ?? (classes.some(c => c.startsWith('10')) ? classes.filter(c => c.startsWith('10')) : classes);
+  const list = markable
+    .filter(r => chosen.includes(r.cls))
+    .sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+
+  const lines = list.map(r => {
+    const enrolment = enrolmentOf.get(r.uid)!;
+    const suggestion = suggestActivity(r.checklist, upTo);
+    const saved = enrolment.activity[key];
+    const draftKey = `${key}|${r.uid}`;
+    const text = drafts[draftKey] ?? String(saved ?? suggestion?.score ?? 0);
+    return { r, enrolment, suggestion, saved, draftKey, text, mark: parseMark(text) };
+  });
+  const invalid = lines.filter(l => l.mark === null).length;
+  const savedCount = lines.filter(l => l.saved !== undefined).length;
+
+  const toggleClass = (c: string) => setPicked(chosen.includes(c) ? chosen.filter(x => x !== c) : [...chosen, c]);
+  const useSuggestions = () =>
+    setDrafts(prev => {
+      const next = { ...prev };
+      lines.forEach(l => {
+        next[l.draftKey] = String(l.suggestion?.score ?? 0);
+      });
+      return next;
+    });
+  const saveAll = async () => {
+    if (!save || invalid > 0 || lines.length === 0) return;
+    setState({ busy: true, note: null, error: null });
+    try {
+      await save(key, lines.map(l => ({ enrollmentId: l.enrolment.id, score: l.mark as number })));
+      setDrafts(prev => Object.fromEntries(Object.entries(prev).filter(([k]) => !k.startsWith(`${key}|`))));
+      setState({
+        busy: false,
+        error: null,
+        note: mn
+          ? `${lines.length} сурагчийн ${quarter}-р улирлын идэвхийг хадгаллаа. Сурагч бүр нүүр хуудсандаа өөрийн оноогоо харна.`
+          : `Saved the quarter ${quarter} activity of ${lines.length} students. Each student sees their own mark on Home.`
+      });
+      onSaved();
+    } catch (e) {
+      setState({ busy: false, note: null, error: String((e as { code?: string }).code ?? (e as Error).message) });
+    }
+  };
+
+  const chip = (on: boolean) =>
+    `px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+      on ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-700 border-slate-300 hover:border-violet-400'
+    }`;
+  const th = 'px-2 py-2 text-left text-[11px] font-bold text-slate-600 whitespace-nowrap';
+  const td = 'px-2 py-1.5 text-xs whitespace-nowrap';
+
+  return (
+    <details className="bg-white border border-slate-300 rounded-2xl shadow-sm group">
+      <summary className="cursor-pointer list-none p-4 flex flex-wrap items-center gap-2">
+        <span className="text-slate-400 group-open:rotate-90 transition-transform">▶</span>
+        <span className="text-sm font-black text-slate-900">{mn ? 'Улирлын идэвхийн оноо (0–10)' : 'Quarter activity mark (0–10)'}</span>
+        <span className="text-[11px] text-slate-500">
+          {mn
+            ? `${quarter}-р улирал · ${chosen.join(', ') || '—'} · ${savedCount}/${lines.length} хадгалсан`
+            : `Quarter ${quarter} · ${chosen.join(', ') || '—'} · ${savedCount}/${lines.length} saved`}
+        </span>
+      </summary>
+      <div className="px-4 pb-4 space-y-3">
+        <p className="text-xs text-slate-700">
+          {mn
+            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна.`
+            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home.`}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">{mn ? 'Улирал' : 'Quarter'}</span>
+          {QUARTERS.map(q => (
+            <button key={q} type="button" onClick={() => setQuarter(q)} className={chip(quarter === q)} aria-pressed={quarter === q}>
+              {q}
+            </button>
+          ))}
+          <span className="ml-3 text-[11px] font-bold text-slate-500 uppercase">{mn ? 'Хүртэл' : 'Up to'}</span>
+          <select value={upTo} onChange={e => setUpTo(Number(e.target.value))} className="px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
+            {chapters.map(c => (
+              <option key={c.id} value={c.number}>
+                {c.number}. {mn ? c.titleMn : c.titleEn}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold text-slate-500 uppercase">{mn ? 'Анги' : 'Class'}</span>
+          {classes.map(c => (
+            <button key={c} type="button" onClick={() => toggleClass(c)} className={chip(chosen.includes(c))} aria-pressed={chosen.includes(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-x-auto rounded-xl border border-slate-300">
+          <table className="w-full border-collapse">
+            <thead className="bg-slate-100 border-b border-slate-300">
+              <tr>
+                <th className={th}>#</th>
+                <th className={th}>{mn ? 'Нэр' : 'Name'}</th>
+                <th className={th}>{mn ? 'Анги' : 'Class'}</th>
+                <th className={th}>{mn ? `Хичээл (1–${upTo}-р бүлэг)` : `Lessons (ch 1–${upTo})`}</th>
+                <th className={th}>{mn ? 'Санал' : 'Suggested'}</th>
+                <th className={th}>{mn ? `Оноо (0–${ACTIVITY_MAX})` : `Mark (0–${ACTIVITY_MAX})`}</th>
+                <th className={th}>{mn ? 'Хадгалсан' : 'Saved'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => (
+                <tr key={l.r.uid} className="border-b border-slate-200">
+                  <td className={`${td} text-slate-500`}>{i + 1}</td>
+                  <td className={`${td} font-bold text-slate-900`}>{l.r.name}</td>
+                  <td className={td}>{l.r.cls}</td>
+                  <td className={td}>
+                    {l.suggestion ? `${l.suggestion.passed}/${l.suggestion.total}` : <span className="text-slate-400">{mn ? 'мэдээлэлгүй' : 'no data'}</span>}
+                  </td>
+                  <td className={`${td} font-bold`}>{l.suggestion ? l.suggestion.score : 0}</td>
+                  <td className={td}>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={l.text}
+                      onChange={e => setDrafts(prev => ({ ...prev, [l.draftKey]: e.target.value }))}
+                      aria-label={mn ? `${l.r.name}: оноо` : `${l.r.name}: mark`}
+                      className={`w-14 px-2 py-1 rounded border text-xs font-bold text-center ${l.mark === null ? 'border-rose-500 bg-rose-50' : 'border-slate-300'}`}
+                    />
+                  </td>
+                  <td className={`${td} ${l.saved !== undefined && l.saved === l.mark ? 'text-emerald-700 font-bold' : 'text-slate-500'}`}>
+                    {l.saved !== undefined ? `${l.saved}/${ACTIVITY_MAX}` : '—'}
+                  </td>
+                </tr>
+              ))}
+              {lines.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-3 py-4 text-center text-xs text-slate-500">
+                    {mn ? 'Сонгосон ангид бүртгэлтэй сурагч алга.' : 'No enrolled students in the classes chosen.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={saveAll}
+            disabled={!save || state.busy || invalid > 0 || lines.length === 0}
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {state.busy
+              ? mn ? 'Хадгалж байна…' : 'Saving…'
+              : mn ? `Сайтад хадгалах (${lines.length} сурагч)` : `Save on the site (${lines.length} students)`}
+          </button>
+          <button type="button" onClick={useSuggestions} className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
+            {mn ? 'Саналын оноог бүгдэд нь тавих' : 'Use the suggested marks'}
+          </button>
+          {invalid > 0 && (
+            <span className="text-xs font-bold text-rose-700">
+              {mn ? `${invalid} оноо 0–${ACTIVITY_MAX} бүхэл тоо биш байна.` : `${invalid} mark(s) are not whole numbers from 0 to ${ACTIVITY_MAX}.`}
+            </span>
+          )}
+          {state.note && <span className="text-xs font-bold text-emerald-700">{state.note}</span>}
+          {state.error && (
+            <span className="text-xs font-bold text-rose-700">
+              {mn ? 'Хадгалж чадсангүй: ' : 'Could not save: '}
+              <span className="font-mono">{state.error}</span>
+            </span>
+          )}
+        </div>
+      </div>
+    </details>
+  );
+};
