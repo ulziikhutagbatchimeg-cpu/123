@@ -5,7 +5,7 @@ import { chaptersOf, type Checklist } from '../lib/chapterChecklist';
 import {
   ACTIVITY_MAX,
   activityBreakdown,
-  DEFAULT_UP_TO,
+  defaultUpTo,
   NOTE_MAX,
   parseMark,
   QUARTERS,
@@ -36,11 +36,14 @@ export const QuarterActivityPanel: React.FC<{
   mn: boolean;
 }> = ({ course, rows, enrolments, save, onSaved, mn }) => {
   const [quarter, setQuarter] = useState<Quarter>(1);
-  const [upTo, setUpTo] = useState(DEFAULT_UP_TO);
+  const [upToChoice, setUpTo] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [state, setState] = useState<{ busy: boolean; note: string | null; error: string | null }>({ busy: false, note: null, error: null });
   const key = quarterKey(quarter);
   const chapters = chaptersOf(course);
+  // The chapters counted: from the programme's first (1, or 23 on the A Level site) up to the one chosen, by default its 4th
+  const from = chapters[0]?.number ?? 1;
+  const upTo = upToChoice !== null && chapters.some(c => c.number === upToChoice) ? upToChoice : defaultUpTo(chapters.map(c => c.number));
 
   // The students who can be marked: enrolled in this programme (approved or paused)
   const enrolmentOf = useMemo(
@@ -67,7 +70,7 @@ export const QuarterActivityPanel: React.FC<{
     // The word to the student: the one typed, else the one saved, else one suggested from the mark and the breakdown
     const noteKey = `${key}|${r.uid}|note`;
     const noteSaved = enrolment.activityNote[key]?.text;
-    const noteSuggested = suggestNote(mark ?? suggestion?.score ?? 0, breakdown, upTo);
+    const noteSuggested = suggestNote(mark ?? suggestion?.score ?? 0, breakdown, upTo, from);
     const noteText = drafts[noteKey] ?? noteSaved ?? noteSuggested;
     return { r, enrolment, suggestion, breakdown, saved, draftKey, text, mark, noteKey, noteSaved, noteSuggested, noteText };
   });
@@ -89,7 +92,7 @@ export const QuarterActivityPanel: React.FC<{
     setDrafts(prev => {
       const next = { ...prev };
       lines.forEach(l => {
-        next[l.noteKey] = suggestNote(l.mark ?? l.suggestion?.score ?? 0, l.breakdown, upTo);
+        next[l.noteKey] = suggestNote(l.mark ?? l.suggestion?.score ?? 0, l.breakdown, upTo, from);
       });
       return next;
     });
@@ -179,7 +182,7 @@ export const QuarterActivityPanel: React.FC<{
                 <th className={th}>#</th>
                 <th className={th}>{mn ? 'Нэр' : 'Name'}</th>
                 <th className={th}>{mn ? 'Анги' : 'Class'}</th>
-                <th className={th}>{mn ? `Хичээл (1–${upTo}-р бүлэг)` : `Lessons (ch 1–${upTo})`}</th>
+                <th className={th}>{mn ? `Хичээл (${from}–${upTo}-р бүлэг)` : `Lessons (ch ${from}–${upTo})`}</th>
                 <th className={th}>{mn ? 'Санал' : 'Suggested'}</th>
                 <th className={th}>{mn ? `Оноо (0–${ACTIVITY_MAX})` : `Mark (0–${ACTIVITY_MAX})`}</th>
                 <th className={th}>{mn ? 'Хадгалсан' : 'Saved'}</th>

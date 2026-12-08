@@ -10,8 +10,11 @@ export const ACTIVITY_MAX = 10;
 export const QUARTERS = [1, 2, 3, 4] as const;
 export type Quarter = (typeof QUARTERS)[number];
 export const quarterKey = (q: Quarter) => `q${q}`;
-// The chapter the activity counts up to, by default: 0620 chapter 4 (Electrochemistry), and chapter 4 on 9701 as well
+// The chapter the activity counts up to, by default: the programme's 4th chapter (0620 chapter 4 Electrochemistry, AS
+// chapter 4; the A Level site's chapters start at 23, so there it is chapter 26)
 export const DEFAULT_UP_TO = 4;
+export const defaultUpTo = (chapterNumbers: number[]): number =>
+  chapterNumbers.length === 0 ? DEFAULT_UP_TO : chapterNumbers[Math.min(DEFAULT_UP_TO, chapterNumbers.length) - 1];
 
 export interface ActivitySuggestion {
   passed: number; // lessons passed in the chapters up to the chosen one
@@ -105,10 +108,11 @@ export const parseActivityNote = (v: unknown): ActivityNote | null => {
 
 // A word suggested for one student from their mark and breakdown (null: their site has sent no checklist): praise for the
 // full mark, how few lessons are left and where to go on for the others, and how to start for a student with none. In
-// Mongolian, as the teacher writes to the students; the teacher may change it before saving.
-export const suggestNote = (score: number, chapters: ActivityChapter[] | null, upTo: number): string => {
+// Mongolian, as the teacher writes to the students; the teacher may change it before saving. from: the programme's first
+// chapter (1, or 23 on the A Level site).
+export const suggestNote = (score: number, chapters: ActivityChapter[] | null, upTo: number, from: number): string => {
   if (!chapters || chapters.length === 0)
-    return 'Сайтад ахиц чинь хараахан бүртгэгдээгүй байна. 1-р бүлгийн 1-р хичээлээс эхлээд өдөр бүр 40 минут гаргаарай. Эхний алхмаа хийвэл бусад нь амархан болно — чадна шүү!';
+    return `Сайтад ахиц чинь хараахан бүртгэгдээгүй байна. ${from}-р бүлгийн 1-р хичээлээс эхлээд өдөр бүр 40 минут гаргаарай. Эхний алхмаа хийвэл бусад нь амархан болно — чадна шүү!`;
   const sum = breakdownTotals(chapters);
   const left = sum.lessons.total - sum.lessons.done;
   const at = chapters.find(ch => ch.lessons.done < ch.lessons.total);
@@ -124,7 +128,7 @@ export const suggestNote = (score: number, chapters: ActivityChapter[] | null, u
     const topicsLeft = sum.topics.total - sum.topics.done;
     const topicWord = topicsLeft > 0 ? ` Сэдвийн тестээс ${topicsLeft} нь үлдсэн байна — тэдгээрийг өгвөл мэдлэгээ бүр баталгаажуулна.` : '';
     const moreBonus = bonusWord === '' && sum.bonus.total > 0 ? ' Симуляц, бүх дасгал зэрэг +10 ажлыг хийвэл ойлголт чинь улам гүнзгийрнэ.' : '';
-    return `Баяр хүргэе! 1–${upTo}-р бүлгийн бүх ${sum.lessons.total} хичээлээ давж, улирлын идэвхийн дээд оноо авлаа.${bonusWord}${topicWord}${moreBonus} Ингээд үргэлжлүүлээрэй!`;
+    return `Баяр хүргэе! ${from}–${upTo}-р бүлгийн бүх ${sum.lessons.total} хичээлээ давж, улирлын идэвхийн дээд оноо авлаа.${bonusWord}${topicWord}${moreBonus} Ингээд үргэлжлүүлээрэй!`;
   }
   if (score >= 7)
     return `Сайн байна! ${sum.lessons.done}/${sum.lessons.total} хичээл давжээ. Дахиад ердөө ${left} хичээл үлдлээ — ${where}ээс үргэлжлүүлээд дуусгавал 10 оноо болно.${bonusWord} Дахиад жаахан хичээгээрэй!`;
@@ -143,7 +147,7 @@ export const suggestNote = (score: number, chapters: ActivityChapter[] | null, u
   }
   if (sum.steps.done > 0)
     return `Хичээлийн алхмуудаа хийж эхэлсэн нь сайн (${sum.steps.done} алхам). Одоо гарах билетээ өгч, эхний хичээлээ давахыг зорь. Чадна шүү!`;
-  return 'Одоогоор давсан хичээл алга байна. 1-р бүлгийн 1-р хичээлээс эхэлж, өдөр бүр 40 минут гаргаарай. Асуух зүйл байвал багшаасаа асуугаарай — чамд туслахад бэлэн!';
+  return `Одоогоор давсан хичээл алга байна. ${from}-р бүлгийн 1-р хичээлээс эхэлж, өдөр бүр 40 минут гаргаарай. Асуух зүйл байвал багшаасаа асуугаарай — чамд туслахад бэлэн!`;
 };
 
 // A breakdown as Firestore returns it, or null when it is not one

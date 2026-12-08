@@ -6,7 +6,7 @@ import {
   ACTIVITY_MAX,
   activityBreakdown,
   breakdownTotals,
-  DEFAULT_UP_TO,
+  defaultUpTo,
   markOf,
   QUARTERS,
   quarterKey,
@@ -54,7 +54,9 @@ export const ActivityMarks: React.FC<{
   const opened = marks.find(([q]) => q === open);
   const saved = opened ? details?.[quarterKey(opened[0])] : undefined;
   const note = opened ? notes?.[quarterKey(opened[0])] : undefined;
-  const upTo = saved?.upTo ?? DEFAULT_UP_TO;
+  // The chapters counted: as saved with the mark, else the programme's first (1, or 23 on the A Level site) to its 4th
+  const upTo = saved?.upTo ?? defaultUpTo(chapters.map(c => c.number));
+  const from = saved?.chapters[0]?.n ?? chapters[0]?.number ?? 1;
   const live = checklist.chapters.length > 0 ? activityBreakdown(checklist, upTo) : [];
   const rows: ActivityChapter[] = saved?.chapters ?? live;
   const sum = breakdownTotals(rows);
@@ -108,12 +110,12 @@ export const ActivityMarks: React.FC<{
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {saved
               ? t(
-                  `As it was when your teacher gave the mark on ${dateText(saved.savedAt)}, chapters 1–${upTo}.`,
-                  `Багш ${dateText(saved.savedAt)}-нд оноо тавих үеийн байдал, 1–${upTo}-р бүлэг.`
+                  `As it was when your teacher gave the mark on ${dateText(saved.savedAt)}, chapters ${from}–${upTo}.`,
+                  `Багш ${dateText(saved.savedAt)}-нд оноо тавих үеийн байдал, ${from}–${upTo}-р бүлэг.`
                 )
               : t(
-                  `Your progress as it is now, chapters 1–${upTo} (the breakdown was not kept when this mark was given).`,
-                  `Одоогийн ахиц чинь, 1–${upTo}-р бүлэг (энэ оноог тавихад задаргаа хадгалагдаагүй).`
+                  `Your progress as it is now, chapters ${from}–${upTo} (the breakdown was not kept when this mark was given).`,
+                  `Одоогийн ахиц чинь, ${from}–${upTo}-р бүлэг (энэ оноог тавихад задаргаа хадгалагдаагүй).`
                 )}
           </p>
 
