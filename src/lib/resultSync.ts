@@ -3,7 +3,7 @@ import { useApp, type CourseChoice } from '../context/AppContext';
 import type { QuestionAttempt, TestAttempt } from '../types/chemistry';
 import { courseChapters, courseTopics } from '../data/courseScope';
 import { CAMBRIDGE_PAST_PAPERS_2017_2024 } from '../data/pastPapersData';
-import { useActivity, type ActivityRecord } from './activity';
+import { HISTORY_READY, historyReadyFor, useActivity, type ActivityRecord } from './activity';
 import { isTeacher, syncStudentResults, useAuthUser, useEnrollment } from './cloud';
 import { chapterProgress, useSelfCheck, type Level, type SelfCheckState, type Tally3 } from './selfCheck';
 import { courseOfTest, testTitle } from './testAttempts';
@@ -313,6 +313,29 @@ const writeSynced = (ids: string[]) => {
   }
 };
 
+// Results read back from the account (lib/progressRestore) are there already, so they are not sent again
+export const noteResultsSynced = (ids: string[]) => {
+  if (ids.length === 0) return;
+  const synced = readSynced();
+  ids.forEach(id => synced.add(id));
+  writeSynced([...synced]);
+};
+
+// Firestore writes an empty map over the one it has, even with merge; a map with entries is merged key by key, so the days
+// and marks from the student's other devices stay. A browser with no history of its own (a new device, or one whose data was
+// cleared, before the account's history is back) would wipe the days, marks and study time the teacher reads, so those go
+// only when they have something.
+export const keepHistory = (summaries: ResultSummaries): ResultSummaries =>
+  Object.fromEntries(
+    Object.entries(summaries).map(([course, s]) => {
+      const out: Partial<CourseSummary> = { ...s };
+      if (Object.keys(s.daily ?? {}).length === 0) delete out.daily;
+      if (Object.keys(s.marks ?? {}).length === 0) delete out.marks;
+      if (s.study && Object.keys(s.study.chapters).length === 0 && Object.keys(s.study.lessons).length === 0) delete out.study;
+      return [course, out];
+    })
+  ) as ResultSummaries;
+
 const readStudentName = (): string => {
   try {
     return window.localStorage.getItem(NAME_KEY)?.trim() || 'Student';
@@ -340,6 +363,13 @@ export const useResultSync = () => {
     window.addEventListener(IGCSE_SCHEDULE_EVENT, again);
     return () => window.removeEventListener(IGCSE_SCHEDULE_EVENT, again);
   }, []);
+  // Nothing goes until the history of the account is back on this browser (lib/progressRestore), so the summary counts it
+  const [historyTick, setHistoryTick] = useState(0);
+  useEffect(() => {
+    const again = () => setHistoryTick(n => n + 1);
+    window.addEventListener(HISTORY_READY, again);
+    return () => window.removeEventListener(HISTORY_READY, again);
+  }, []);
   // The study time is saved about once a minute, so the summaries go up at that pace while a student studies
   const study = useStudyRecords();
   const studyDays = useStudyDays();
@@ -350,7 +380,7 @@ export const useResultSync = () => {
   const igcseLevel: Level = track === 'core' ? 'core' : 'extended';
 
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !historyReadyFor(uid)) return;
     const timer = window.setTimeout(() => {
       const items = resultItems(activity, attempts, testAttempts);
       const synced = readSynced();
@@ -360,11 +390,13 @@ export const useResultSync = () => {
         uid,
         readStudentName(),
         pending,
-        courseSummaries(activity, attempts, testAttempts, study, selfCheck, igcseLevel, studyDays, {
-          igcse: readChecklistState('igcse', igcseLevel, stats.completedTopics),
-          as: readChecklistState('as', 'extended', stats.completedTopics),
-          a: readChecklistState('a', 'extended', stats.completedTopics)
-        }, reflections, weekly, objectiveGoals, hasIgcseSchedule() ? readIgcseSchedule() : null),
+        keepHistory(
+          courseSummaries(activity, attempts, testAttempts, study, selfCheck, igcseLevel, studyDays, {
+            igcse: readChecklistState('igcse', igcseLevel, stats.completedTopics),
+            as: readChecklistState('as', 'extended', stats.completedTopics),
+            a: readChecklistState('a', 'extended', stats.completedTopics)
+          }, reflections, weekly, objectiveGoals, hasIgcseSchedule() ? readIgcseSchedule() : null)
+        ),
         selfCheck.lo
       )
         // The results sent now join the ones sent before; only the results still on this browser are remembered, so the
@@ -378,5 +410,5 @@ export const useResultSync = () => {
         });
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, [uid, activity, attempts, testAttempts, study, studyDays, selfCheck, igcseLevel, stats.completedTopics, checklistTick, reflections, weekly, objectiveGoals, scheduleTick]);
+  }, [uid, activity, attempts, testAttempts, study, studyDays, selfCheck, igcseLevel, stats.completedTopics, checklistTick, reflections, weekly, objectiveGoals, scheduleTick, historyTick]);
 };

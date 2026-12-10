@@ -17,6 +17,7 @@ export interface ActivityRecord {
 const KEY = 'chem_activity';
 const CAP = 1000; // the newest results kept
 const EVENT = 'chem-activity-changed';
+const OWNER_KEY = 'chem_activity_owner'; // the account the results on this browser belong to
 
 const readActivity = (): ActivityRecord[] => {
   try {
@@ -40,6 +41,54 @@ export const recordActivity = (entry: Omit<ActivityRecord, 'id' | 'takenAt'>) =>
     // Storage can be blocked; this result then is not kept
   }
   window.dispatchEvent(new Event(EVENT));
+};
+
+// The results kept on this browser joined with those read back from the student's account, newest first, each once by its id.
+// replace: the results on this browser belong to another account and are left out, so one student's results never go into
+// another's summary.
+export const joinActivity = (local: ActivityRecord[], account: ActivityRecord[], replace: boolean): ActivityRecord[] => {
+  const byId = new Map<string, ActivityRecord>();
+  if (!replace) local.forEach(r => byId.set(r.id, r));
+  account.forEach(r => {
+    if (!byId.has(r.id)) byId.set(r.id, r);
+  });
+  return [...byId.values()].sort((a, b) => b.takenAt - a.takenAt).slice(0, CAP);
+};
+
+// Each browser keeps its own results, and every result also goes to the student's account (lib/resultSync). At sign-in the
+// account's results are read back (lib/progressRestore) and joined here, so a new device, or a browser that has forgotten them,
+// has the whole history again and the summary it sends the teacher counts every result. Results kept before any sign-in stay
+// and go to this account; those of another account are replaced. Returns how many results were added.
+export const restoreActivity = (uid: string, account: ActivityRecord[]): number => {
+  let owner: string | null = null;
+  try {
+    owner = window.localStorage.getItem(OWNER_KEY);
+  } catch {
+    // Storage is blocked: nothing is kept on this browser
+  }
+  const local = readActivity();
+  const replace = owner !== null && owner !== uid;
+  const next = joinActivity(local, account, replace);
+  const before = new Set((replace ? [] : local).map(r => r.id));
+  const added = next.filter(r => !before.has(r.id)).length;
+  try {
+    if (added > 0 || replace) window.localStorage.setItem(KEY, JSON.stringify(next));
+    window.localStorage.setItem(OWNER_KEY, uid);
+  } catch {
+    // Storage is blocked: the summary then counts this visit's results only
+  }
+  if (added > 0 || replace) window.dispatchEvent(new Event(EVENT));
+  return added;
+};
+
+// Whether the account's results have been read back for this sign-in (or given up on), so the summary waits for them and a
+// browser with no history of its own never sends an empty one
+export const HISTORY_READY = 'chem-history-ready';
+let historyReadyUid: string | null = null;
+export const historyReadyFor = (uid: string) => historyReadyUid === uid;
+export const markHistoryReady = (uid: string) => {
+  historyReadyUid = uid;
+  window.dispatchEvent(new Event(HISTORY_READY));
 };
 
 // The saved results, kept up to date while the page is open
