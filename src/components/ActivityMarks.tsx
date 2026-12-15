@@ -7,6 +7,8 @@ import {
   activityBreakdown,
   breakdownTotals,
   defaultUpTo,
+  liveMark,
+  liveQuarter,
   markOf,
   QUARTERS,
   quarterKey,
@@ -22,7 +24,8 @@ import { ChevronDown, Target } from 'lucide-react';
 // (also sent to the student's bell, lib/myNotices) and what it was given for:
 // the breakdown the teacher's page saved with it (each chapter's lessons passed, which the mark counts, the lesson steps,
 // the end-of-topic tests and the +10 bonus work), and the rule. A mark saved before the breakdown was kept shows the
-// student's checklist as it is now instead, and says so.
+// student's checklist as it is now instead, and says so. The latest quarter the teacher has marked is live: its mark and
+// breakdown follow the student's lessons as they are passed, never below the mark the teacher saved (liveMark).
 
 const dateText = (iso: string): string => {
   const d = new Date(iso);
@@ -40,25 +43,31 @@ export const ActivityMarks: React.FC<{
 }> = ({ course, activity, details, notes, checklist, mn }) => {
   const [open, setOpen] = useState<Quarter | null>(null);
   const t = (en: string, m: string) => (mn ? m : en);
+  const chapters = chaptersOf(course);
+  // The chapters a quarter counts: as saved with its mark, else the programme's first (1, or 23 on the A Level site) to its 4th
+  const upToOf = (q: Quarter) => details?.[quarterKey(q)]?.upTo ?? defaultUpTo(chapters.map(c => c.number));
+  const current = liveQuarter(activity);
   const marks = QUARTERS.flatMap(q => {
-    const score = activity[quarterKey(q)];
-    return typeof score === 'number' ? [[q, score] as const] : [];
+    const saved = activity[quarterKey(q)];
+    if (typeof saved !== 'number') return [];
+    const live = q === current;
+    return [{ q, saved, live, score: live ? liveMark(saved, checklist, upToOf(q)) : saved }];
   });
   if (marks.length === 0) return null;
-  const chapters = chaptersOf(course);
   const titleOf = (n: number) => {
     const ch = chapters.find(c => c.number === n);
     return ch ? `${n}. ${mn ? ch.titleMn : ch.titleEn}` : String(n);
   };
 
-  const opened = marks.find(([q]) => q === open);
-  const saved = opened ? details?.[quarterKey(opened[0])] : undefined;
-  const note = opened ? notes?.[quarterKey(opened[0])] : undefined;
-  // The chapters counted: as saved with the mark, else the programme's first (1, or 23 on the A Level site) to its 4th
-  const upTo = saved?.upTo ?? defaultUpTo(chapters.map(c => c.number));
-  const from = saved?.chapters[0]?.n ?? chapters[0]?.number ?? 1;
+  const opened = marks.find(m => m.q === open);
+  const saved = opened ? details?.[quarterKey(opened.q)] : undefined;
+  const note = opened ? notes?.[quarterKey(opened.q)] : undefined;
+  const upTo = opened ? upToOf(opened.q) : defaultUpTo(chapters.map(c => c.number));
   const live = checklist.chapters.length > 0 ? activityBreakdown(checklist, upTo) : [];
-  const rows: ActivityChapter[] = saved?.chapters ?? live;
+  // The quarter going on shows the progress as it is now; an earlier one, as it was when the teacher gave the mark
+  const showingLive = !!opened?.live && live.length > 0;
+  const rows: ActivityChapter[] = showingLive ? live : (saved?.chapters ?? live);
+  const from = rows[0]?.n ?? chapters[0]?.number ?? 1;
   const sum = breakdownTotals(rows);
   const nowLessons = breakdownTotals(live).lessons;
 
@@ -76,13 +85,17 @@ export const ActivityMarks: React.FC<{
   return (
     <div className="space-y-2 pt-1">
       <div className="flex flex-wrap gap-2">
-        {marks.map(([q, score]) => (
+        {marks.map(({ q, score, live: isLive }) => (
           <button
             key={q}
             type="button"
             onClick={() => setOpen(o => (o === q ? null : q))}
             aria-expanded={open === q}
-            title={t('Show what this mark was given for', 'Оноо юунаас бүрдсэнийг харах')}
+            title={
+              isLive
+                ? t('Rises as you pass lessons. Show what it is made of', 'Хичээл давах бүрд шууд нэмэгдэнэ. Юунаас бүрдсэнийг харах')
+                : t('Show what this mark was given for', 'Оноо юунаас бүрдсэнийг харах')
+            }
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm text-emerald-900 hover:border-emerald-500 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-900/50"
           >
             <Target className="h-3.5 w-3.5" aria-hidden="true" />
@@ -98,17 +111,29 @@ export const ActivityMarks: React.FC<{
       {opened && (
         <div className="space-y-2 rounded-xl border border-emerald-200 bg-white p-3 text-slate-800 shadow-sm dark:border-emerald-800 dark:bg-slate-900 dark:text-slate-100">
           <p className="text-sm font-bold">
-            {t(`Quarter ${opened[0]} activity ${opened[1]}/${ACTIVITY_MAX}: what it is made of`, `${opened[0]}-р улирлын идэвх ${opened[1]}/${ACTIVITY_MAX}: задаргаа`)}
+            {t(`Quarter ${opened.q} activity ${opened.score}/${ACTIVITY_MAX}: what it is made of`, `${opened.q}-р улирлын идэвх ${opened.score}/${ACTIVITY_MAX}: задаргаа`)}
           </p>
-          {/* The teacher's word with the mark, also sent to the student's bell */}
+          {/* The teacher's word with the mark, also sent to the student's bell; dated, since a live mark may have risen since */}
           {note && (
             <div className="rounded-lg border-l-4 border-emerald-500 bg-emerald-50 px-3 py-2 text-sm text-slate-800 dark:bg-emerald-950/40 dark:text-slate-100">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">{t('Your teacher says', 'Багшийн үг')}</div>
+              <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                {t('Your teacher says', 'Багшийн үг')}
+                {dateText(note.savedAt) && <span className="font-normal normal-case"> · {dateText(note.savedAt)}</span>}
+              </div>
               <p className="mt-0.5 whitespace-pre-line">{note.text}</p>
             </div>
           )}
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            {saved
+            {showingLive
+              ? t(
+                  `Your progress as it is now, chapters ${from}–${upTo}. This quarter's mark rises as soon as you pass a lesson.${
+                    saved && opened.score > opened.saved ? ` Your teacher gave ${opened.saved} on ${dateText(saved.savedAt)}; you have moved on since.` : ''
+                  }`,
+                  `Одоогийн ахиц чинь, ${from}–${upTo}-р бүлэг. Энэ улирлын оноо чинь хичээл давах бүрд шууд нэмэгдэнэ.${
+                    saved && opened.score > opened.saved ? ` Багш ${dateText(saved.savedAt)}-нд ${opened.saved} гэж тавьсан; түүнээс хойш ахижээ.` : ''
+                  }`
+                )
+              : saved
               ? t(
                   `As it was when your teacher gave the mark on ${dateText(saved.savedAt)}, chapters ${from}–${upTo}.`,
                   `Багш ${dateText(saved.savedAt)}-нд оноо тавих үеийн байдал, ${from}–${upTo}-р бүлэг.`
@@ -173,11 +198,11 @@ export const ActivityMarks: React.FC<{
                   `counts only the lessons passed: ${sum.lessons.done}/${sum.lessons.total} → ${markOf(sum.lessons.done, sum.lessons.total)}/${ACTIVITY_MAX}. Every lesson passed is ${ACTIVITY_MAX}; otherwise the share passed, at most ${ACTIVITY_MAX - 1}.`,
                   `зөвхөн давсан хичээлээс бодогдоно: ${sum.lessons.done}/${sum.lessons.total} → ${markOf(sum.lessons.done, sum.lessons.total)}/${ACTIVITY_MAX}. Бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}).`
                 )}
-                {saved && markOf(sum.lessons.done, sum.lessons.total) !== opened[1] && (
-                  <span className="text-slate-500"> {t(`Your teacher set the mark to ${opened[1]}.`, `Багш оноог ${opened[1]} гэж тавьсан.`)}</span>
+                {(saved || showingLive) && markOf(sum.lessons.done, sum.lessons.total) !== opened.score && (
+                  <span className="text-slate-500"> {t(`Your teacher set the mark to ${opened.score}.`, `Багш оноог ${opened.score} гэж тавьсан.`)}</span>
                 )}
               </li>
-              {saved && nowLessons.total > 0 && nowLessons.done > sum.lessons.done && (
+              {!showingLive && saved && nowLessons.total > 0 && nowLessons.done > sum.lessons.done && (
                 <li className="text-emerald-700 dark:text-emerald-300">
                   {t(`Since then: ${nowLessons.done}/${nowLessons.total} lessons passed now.`, `Түүнээс хойш: одоо ${nowLessons.done}/${nowLessons.total} хичээл давсан байна.`)}
                 </li>

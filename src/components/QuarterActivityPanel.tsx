@@ -6,6 +6,7 @@ import {
   ACTIVITY_MAX,
   activityBreakdown,
   defaultUpTo,
+  liveQuarter,
   NOTE_MAX,
   parseMark,
   QUARTERS,
@@ -18,8 +19,9 @@ import {
 // The teacher's activity mark of a school quarter, 0 to 10, for the students of the chosen classes (Student record). Each
 // student's mark is suggested from their checklist: every lesson passed up to the chosen chapter is the full mark (for 0620,
 // chapter 4 Electrochemistry), otherwise the share of those lessons passed. The teacher may change any mark, then saves at
-// once those whose mark or word changed onto the students' enrollments; each student then sees their mark on Home. A student
-// who has moved on since their mark was saved is shown, so the mark can be brought up to date.
+// once those whose mark or word changed onto the students' enrollments; each student then sees their mark on Home, where the
+// latest quarter's mark rises live as lessons are passed. A student who has moved on since their mark was saved is shown,
+// with the mark they see, so the record can be brought up to date.
 
 export interface ActivityRow {
   uid: string;
@@ -78,7 +80,10 @@ export const QuarterActivityPanel: React.FC<{
     const changed = saved === undefined || mark !== saved || noteText.trim() !== (noteSaved ?? '');
     // The student has passed more (or fewer) lessons since the mark was saved
     const behind = !!suggestion && saved !== undefined && suggestion.score !== saved;
-    return { r, enrolment, suggestion, breakdown, saved, draftKey, text, mark, noteKey, noteSaved, noteSuggested, noteText, changed, behind };
+    // The mark the student sees on Home: the latest quarter marked follows their lessons live, never below the one saved
+    // (lib/quarterActivity liveMark); an earlier quarter, the one saved
+    const seen = saved !== undefined && suggestion && liveQuarter(enrolment.activity) === quarter ? Math.max(saved, suggestion.score) : saved;
+    return { r, enrolment, suggestion, breakdown, saved, seen, draftKey, text, mark, noteKey, noteSaved, noteSuggested, noteText, changed, behind };
   });
   const toSave = lines.filter(l => l.changed);
   const invalid = lines.filter(l => l.mark === null).length;
@@ -156,14 +161,14 @@ export const QuarterActivityPanel: React.FC<{
       <div className="px-4 pb-4 space-y-3">
         <p className="text-xs text-slate-700">
           {mn
-            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна; оноон дээр дарахад хадгалсан үеийн задаргаа (бүлэг бүрийн хичээл, алхам, сэдвийн тест, +10 ажил) гарна. «Сурагчид хэлэх үг»-ийг сурагч бүрийн тоонд тохируулж санал болгосон, засаж болно; хадгалахад тухайн сурагчид л хонхоор мэдэгдэл болж очно. Зөвхөн оноо эсвэл үг нь өөрчлөгдсөн (шараар тэмдэглэсэн) сурагчид хадгалагдана; бусдад дахин мэдэгдэл очихгүй.`
-            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home; clicking it opens what it was given for at the time (each chapter's lessons, steps, topic tests and +10 work). The word to each student is suggested from their own numbers and may be changed; saving sends it to that student alone, as a notice in their bell. Only the students whose mark or word changed (marked in yellow) are saved; the others get no new notice.`}
+            ? `Санал болгох оноо: ${upTo}-р бүлэг хүртэлх бүх хичээлээ давсан бол ${ACTIVITY_MAX}, үгүй бол давсан хичээлийнх нь хувиар (хамгийн ихдээ ${ACTIVITY_MAX - 1}). Оноог засаж болно. Хадгалсны дараа сурагч бүр нүүр хуудсандаа «${quarter}-р улирлын идэвх» гэж өөрийн оноогоо л харна; оноон дээр дарахад хадгалсан үеийн задаргаа (бүлэг бүрийн хичээл, алхам, сэдвийн тест, +10 ажил) гарна. «Сурагчид хэлэх үг»-ийг сурагч бүрийн тоонд тохируулж санал болгосон, засаж болно; хадгалахад тухайн сурагчид л хонхоор мэдэгдэл болж очно. Зөвхөн оноо эсвэл үг нь өөрчлөгдсөн (шараар тэмдэглэсэн) сурагчид хадгалагдана; бусдад дахин мэдэгдэл очихгүй. Хамгийн сүүлд оноо тавьсан улирлын оноо сурагч хичээл давах бүрд нүүр хуудсанд нь шууд нэмэгдэнэ (хадгалсан онооноос доош буухгүй).`
+            : `Suggested mark: ${ACTIVITY_MAX} when every lesson up to chapter ${upTo} is passed, otherwise the share of those lessons passed (at most ${ACTIVITY_MAX - 1}). You may change any mark. Once saved, each student sees only their own mark on Home; clicking it opens what it was given for at the time (each chapter's lessons, steps, topic tests and +10 work). The word to each student is suggested from their own numbers and may be changed; saving sends it to that student alone, as a notice in their bell. Only the students whose mark or word changed (marked in yellow) are saved; the others get no new notice. The mark of the latest quarter marked rises on each student's Home as soon as they pass a lesson (never below the mark saved).`}
         </p>
         {behindCount > 0 && (
           <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2">
             {mn
-              ? `${behindCount} сурагчийн ахиц хадгалсан онооноос хойш өөрчлөгдсөн (Санал нь шар). «Саналын оноог бүгдэд нь тавих» дарвал оноо, үг нь шинэчлэгдэнэ.`
-              : `${behindCount} student(s) have moved on since their mark was saved (suggestion in yellow). "Use the suggested marks" brings their mark and word up to date.`}
+              ? `${behindCount} сурагчийн ахиц хадгалсан онооноос хойш өөрчлөгдсөн (Санал нь шар). Сүүлийн улирлын оноо ахицаар шууд нэмэгддэг тул ахисан сурагч шинэ оноогоо нүүр хуудсандаа аль хэдийн харж байна («Хадгалсан» баганад →). «Саналын оноог бүгдэд нь тавих» дарж хадгалбал бүртгэлд орж, шинэ үг нь мэдэгдлээр очно.`
+              : `${behindCount} student(s) have moved on since their mark was saved (suggestion in yellow). The latest quarter's mark rises live, so a student who moved on already sees the new mark on Home (→ under Saved). "Use the suggested marks" and saving puts it on record and sends the new word as a notice.`}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-2">
@@ -232,6 +237,14 @@ export const QuarterActivityPanel: React.FC<{
                   </td>
                   <td className={`${td} ${l.saved !== undefined && l.saved === l.mark ? 'text-emerald-700 font-bold' : 'text-slate-500'}`}>
                     {l.saved !== undefined ? `${l.saved}/${ACTIVITY_MAX}` : '—'}
+                    {l.seen !== undefined && l.saved !== undefined && l.seen > l.saved && (
+                      <span
+                        className="ml-1 font-bold text-emerald-700"
+                        title={mn ? `Сурагч нүүр хуудсандаа ${l.seen} гэж харж байна` : `The student sees ${l.seen} on Home`}
+                      >
+                        → {l.seen}
+                      </span>
+                    )}
                   </td>
                   <td className="px-2 py-1.5 align-top">
                     <textarea

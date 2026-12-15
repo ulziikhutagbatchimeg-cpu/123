@@ -4,7 +4,7 @@ import type { Checklist } from './chapterChecklist';
 // saveQuarterActivity) and shown to the student on Home. The teacher's page suggests it from the student's checklist: the
 // lessons passed in the chapters up to a chosen one (for 0620, chapter 4 Electrochemistry). Every lesson up to it passed is
 // the full mark; otherwise the share of them passed, at most one below the full mark. The teacher may change any mark
-// before saving it.
+// before saving it. Once saved, the mark of the latest quarter follows the student's lessons live (liveMark).
 
 export const ACTIVITY_MAX = 10;
 export const QUARTERS = [1, 2, 3, 4] as const;
@@ -35,6 +35,19 @@ export const suggestActivity = (c: Checklist | null, upToChapter: number): Activ
   const total = asked.length;
   return { passed, total, score: markOf(passed, total) };
 };
+
+// The quarter going on for a student: the latest one the teacher has marked (null: none yet). Its mark is live: the
+// student sees it rise on Home as soon as a lesson is passed, without the teacher saving it again. An earlier quarter
+// keeps the mark the teacher saved.
+export const liveQuarter = (activity: Record<string, number>): Quarter | null => {
+  const marked = QUARTERS.filter(q => typeof activity[quarterKey(q)] === 'number');
+  return marked.length > 0 ? marked[marked.length - 1] : null;
+};
+
+// The live mark of the quarter going on: the one the student's lessons give now, never below the one the teacher saved
+// (on a new device whose progress has not come back yet, or when the teacher gave more)
+export const liveMark = (saved: number, c: Checklist | null, upToChapter: number): number =>
+  Math.max(saved, c && c.chapters.length > 0 ? (suggestActivity(c, upToChapter)?.score ?? 0) : 0);
 
 // What a mark was given for, kept on the enrollment beside it (activityDetail.q<n>) so the student can open it on Home: for
 // each chapter up to the chosen one, the lessons passed (the mark counts only these), the lesson steps a student must do

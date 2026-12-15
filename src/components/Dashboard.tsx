@@ -300,8 +300,8 @@ export const Dashboard: React.FC = () => {
         <p className="text-sm text-slate-600 dark:text-slate-400">
           {courseLine} · {dateLine}
         </p>
-        {/* The teacher's activity mark of each quarter saved so far (lib/quarterActivity), the student's own only; pressing
-            one opens what it was given for */}
+        {/* The teacher's activity mark of each quarter saved so far (lib/quarterActivity), the student's own only, the latest
+            one rising live as lessons are passed; pressing one opens what it is made of */}
         {enrollment && (
           <ActivityMarks course={courseChoice} activity={enrollment.activity} details={enrollment.activityDetail} notes={enrollment.activityNote} checklist={checklist} mn={mn} />
         )}
