@@ -49,6 +49,8 @@ import { useTeacherOnScreen } from '../lib/viewAs';
 import { pinLesson } from '../lib/notebook';
 import type { LabNext } from './LabFrame';
 import { useStudyTime } from '../lib/studyTime';
+import { LESSON_GOALS } from '../data/lessonGoals';
+import { GoalsReview, LessonGoalsCard, readExitPicked, StepGoals, stepGoalLabel, useGoalsBefore, type Picked } from './LessonGoals';
 
 // The lesson's code, for example Ch2 / L3: the chapter's number in the syllabus, then the lesson in that chapter
 const lessonCode = (chapterId: string, lessonNumber: number): string => {
@@ -169,6 +171,17 @@ export const LessonSeries: React.FC<{
     return () => window.removeEventListener(KEPT_RESTORED, read);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentId]);
+  // The lesson's aim and objectives (data/lessonGoals), where written: the student's rating before the lesson, and the
+  // answers of the last exit ticket handed in, for its result by objective
+  const goals = LESSON_GOALS[currentId];
+  const [goalsBefore, rateBefore] = useGoalsBefore(currentId);
+  const [exitPicked, setExitPicked] = useState<Picked | null>(() => readExitPicked(currentId));
+  useEffect(() => {
+    const read = () => setExitPicked(readExitPicked(currentId));
+    read();
+    window.addEventListener(KEPT_RESTORED, read);
+    return () => window.removeEventListener(KEPT_RESTORED, read);
+  }, [currentId]);
   // The teacher's own view opens every step; looking at the site as a student (lib/viewAs) it does not
   const teacherAccount = useTeacherOnScreen(pinUser);
   const free = allOpen || teacherAccount || (scores[currentId] ?? -1) > UNLOCK_ABOVE;
@@ -281,7 +294,8 @@ export const LessonSeries: React.FC<{
 
   // Records the exit-ticket score of this lesson, and says which lesson opened. The student moves on with the button under
   // the score, after the short reflection there (the guess beside the score, and why).
-  const submitExit = (percent: number) => {
+  const submitExit = (percent: number, picked: Picked) => {
+    setExitPicked(picked);
     // The best score is kept, so taking a passed ticket again never closes the next lesson
     const next = { ...scores, [lesson.id]: Math.max(scores[lesson.id] ?? -1, percent) };
     setScores(next);
@@ -421,7 +435,24 @@ export const LessonSeries: React.FC<{
           </button>
           {pinNote && <p className="text-xs text-slate-600 dark:text-slate-300">{pinNote}</p>}
         </div>
-        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{mn ? lesson.objective.mn : lesson.objective.en}</p>
+        {/* The aim, objectives and success criteria where they are written; otherwise the objective sentence */}
+        {goals ? (
+          <LessonGoalsCard
+            key={lesson.id}
+            goals={goals}
+            mn={mn}
+            steps={lesson.steps}
+            quiz={lesson.quiz}
+            picked={exitPicked}
+            before={goalsBefore}
+            onBefore={rateBefore}
+            onGo={goBlock}
+            canGo={b => !stepLocked(b)}
+          />
+        ) : (
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{mn ? lesson.objective.mn : lesson.objective.en}</p>
+        )}
+        {goals && <div className="text-xs font-bold text-slate-600 dark:text-slate-300">{mn ? 'Гол санаа' : 'Key points'}</div>}
         <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
           {lesson.keyPoints.map((k, i) => (
             <li key={i}>• {mn ? k.mn : k.en}</li>
@@ -458,6 +489,7 @@ export const LessonSeries: React.FC<{
                   </span>
                   <span className="block text-sm font-bold leading-snug">{mn ? s.title.mn : s.title.en}</span>
                   <span className="block text-xs font-mono opacity-80">{slideRangeLabel(stepParts[i], mn)}</span>
+                  {goals && stepGoalLabel(goals, i, mn) && <span className="block text-xs font-black opacity-90">{stepGoalLabel(goals, i, mn)}</span>}
                 </span>
               </span>
             </button>
@@ -491,6 +523,7 @@ export const LessonSeries: React.FC<{
           mn={mn}
           slides={stepParts[i]}
           checkOpen={checkOpen(i)}
+          aims={goals ? <StepGoals goals={goals} step={i} mn={mn} /> : undefined}
         >
           {lessonWidgets
             .map((w, k) => ({ w, k }))
@@ -598,6 +631,18 @@ export const LessonSeries: React.FC<{
                 />
               ) : (
                 <LessonChecklist gate={gate} mn={mn} onGo={goBlock} />
+              )}
+              {/* Once the ticket is handed in: its result by objective, the rating now and the way back */}
+              {goals && exitPicked && (
+                <GoalsReview
+                  goals={goals}
+                  mn={mn}
+                  quiz={lesson.quiz}
+                  picked={exitPicked}
+                  before={goalsBefore}
+                  onGo={goBlock}
+                  canGo={b => !stepLocked(b)}
+                />
               )}
               {/* The chapter's last lesson: the self-check of the chapter's objectives and key words, a bonus */}
               {isLastLesson && !free && !selfCheckDone && chapterTopics.length > 0 && (

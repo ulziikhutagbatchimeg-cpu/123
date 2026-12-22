@@ -662,7 +662,8 @@ export interface ExitReflect {
 export const ExitTest: React.FC<{
   items: QuizItem[];
   mn: boolean;
-  onSubmit: (percent: number) => void;
+  // The score, and the answer picked for each question (the lesson reads the result of each objective from them)
+  onSubmit: (percent: number, picked: Record<number, number | undefined>) => void;
   storageKey?: string;
   about?: Bi;
   glossary?: GlossaryTerm[];
@@ -694,7 +695,7 @@ export const ExitTest: React.FC<{
 
   const submit = () => {
     setResult(percent);
-    onSubmit(percent);
+    onSubmit(percent, picked);
     // The score is saved with the guess, for the student's reflection and the teacher
     if (reflect) setReflectId(saveReflection({ course: courseChoice, kind: 'exit', label: reflect.label, percent, predicted: band }));
   };
@@ -919,8 +920,9 @@ export const Block: React.FC<{
   mn: boolean;
   slides: SlidePart[];
   checkOpen?: boolean;
+  aims?: React.ReactNode; // the lesson objectives this step works on, under its heading
   children: React.ReactNode;
-}> = ({ show, no, from, to, title, steps, mn, slides, checkOpen = true, children }) => {
+}> = ({ show, no, from, to, title, steps, mn, slides, checkOpen = true, aims, children }) => {
   const { user } = useAuthUser();
   const teacher = useTeacherOnScreen(user);
   return (
@@ -932,6 +934,7 @@ export const Block: React.FC<{
             {no} · {mn ? title.mn : title.en} · {from}–{to} {mn ? 'мин' : 'min'}
           </div>
         </div>
+        {aims}
         {/* The Excel steps of this block, each with its minutes and its activities */}
         <ol className="space-y-2">
           {steps.map(s => (
