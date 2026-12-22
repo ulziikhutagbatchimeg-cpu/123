@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "13_Ch13_Nitrogen_and_Sulfur",
     "slides":  [
                    {
@@ -31,7 +31,8 @@
                    },
                    {
                        "slide":  8,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  9,
@@ -47,7 +48,8 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
@@ -59,7 +61,8 @@
                    },
                    {
                        "slide":  15,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
@@ -75,7 +78,8 @@
                    },
                    {
                        "slide":  19,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -87,7 +91,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -115,7 +120,8 @@
                    },
                    {
                        "slide":  29,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
@@ -171,23 +177,28 @@
                    },
                    {
                        "slide":  43,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  44,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  45,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  46,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  47,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

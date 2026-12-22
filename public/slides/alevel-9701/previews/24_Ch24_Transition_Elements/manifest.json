@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "24_Ch24_Transition_Elements",
     "slides":  [
                    {
@@ -31,7 +31,8 @@
                    },
                    {
                        "slide":  8,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  9,
@@ -43,7 +44,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -55,7 +57,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -71,7 +74,8 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
@@ -83,7 +87,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -99,7 +104,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -111,7 +117,8 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
@@ -139,7 +146,8 @@
                    },
                    {
                        "slide":  35,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  36,
@@ -155,7 +163,8 @@
                    },
                    {
                        "slide":  39,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  40,
@@ -167,7 +176,8 @@
                    },
                    {
                        "slide":  42,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  43,
@@ -183,7 +193,8 @@
                    },
                    {
                        "slide":  46,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  47,
@@ -195,7 +206,8 @@
                    },
                    {
                        "slide":  49,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  50,
@@ -211,7 +223,8 @@
                    },
                    {
                        "slide":  53,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  54,
@@ -223,7 +236,8 @@
                    },
                    {
                        "slide":  56,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  57,
@@ -239,7 +253,8 @@
                    },
                    {
                        "slide":  60,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  61,
@@ -279,19 +294,23 @@
                    },
                    {
                        "slide":  70,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  71,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  72,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  73,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    }
                ]
 }

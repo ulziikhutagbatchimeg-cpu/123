@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "9701_AS_Paper23_Final_Revision",
     "slides":  [
                    {
@@ -35,55 +35,68 @@
                    },
                    {
                        "slide":  9,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  10,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  11,
-                       "steps":  8
+                       "steps":  8,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  14,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  17,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  18,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  21,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -127,11 +140,13 @@
                    },
                    {
                        "slide":  32,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  33,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  34,
@@ -139,7 +154,8 @@
                    },
                    {
                        "slide":  35,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  36,
@@ -147,11 +163,13 @@
                    },
                    {
                        "slide":  37,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  38,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  39,
@@ -159,7 +177,8 @@
                    },
                    {
                        "slide":  40,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  41,

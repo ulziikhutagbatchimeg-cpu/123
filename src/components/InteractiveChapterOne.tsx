@@ -42,8 +42,8 @@ import { useApp } from '../context/AppContext';
 import { useAuthUser } from '../lib/cloud';
 import { useTeacherOnScreen } from '../lib/viewAs';
 import { PROGRESS_RESTORED } from '../lib/progressRestore';
-import { lessonSlides, lessonStepParts, partsKey, slideRangeLabel, STATES_STEP_MINUTES, type SlidePart } from '../data/chapterSlides';
-import { SlideViewer } from './SlideViewer';
+import { lessonSlides, lessonStepParts, partsKey, slideRangeLabel, splitReview, STATES_STEP_MINUTES, type SlidePart } from '../data/chapterSlides';
+import { ReviewSlides, SlideViewer } from './SlideViewer';
 import { coversKeyWord } from '../lib/topicQuestions';
 import { saveReflection, setReflectionReason, type ConfidenceBand, type ReasonId } from '../lib/reflection';
 import { ConfidenceCheck, ScoreReflection, type ReflectActions } from './TicketReflection';
@@ -990,10 +990,11 @@ export const Block: React.FC<{
   steps: LessonStep[];
   mn: boolean;
   slides: SlidePart[];
+  review?: SlidePart[]; // the deck's closing review slides, folded under the slides of the lesson's last step
   checkOpen?: boolean;
   aims?: React.ReactNode; // the lesson objectives this step works on, under its heading
   children: React.ReactNode;
-}> = ({ show, no, from, to, title, steps, mn, slides, checkOpen = true, aims, children }) => {
+}> = ({ show, no, from, to, title, steps, mn, slides, review, checkOpen = true, aims, children }) => {
   const { user } = useAuthUser();
   const teacher = useTeacherOnScreen(user);
   return (
@@ -1065,6 +1066,7 @@ export const Block: React.FC<{
       </div>
       {/* The slides of this step sit in front of its content, so the student watches them while they work */}
       {slides.length > 0 && <SlideViewer key={partsKey(slides)} parts={slides} mn={mn} />}
+      {review && review.length > 0 && <ReviewSlides key={partsKey(review)} parts={review} mn={mn} />}
       {children}
     </section>
   );
@@ -1109,7 +1111,9 @@ export const InteractiveChapterOne: React.FC<{
   const lesson = STATES_LESSONS[active];
   const plan = STATES_INQUIRY[lesson.id];
   // The lesson's slides, shared out over its five steps by minutes
-  const stepParts = lessonStepParts(lessonSlides('ch-states-of-matter', lesson.number), STATES_STEP_MINUTES);
+  // The deck's closing review slides are folded under the last step, so the steps share out the slides that teach
+  const { main: teachParts, review: reviewParts } = splitReview(lessonSlides('ch-states-of-matter', lesson.number));
+  const stepParts = lessonStepParts(teachParts, STATES_STEP_MINUTES);
   const stepTopRef = useRef<HTMLDivElement>(null);
   // The time with this lesson on show is counted for the teacher
   useStudyTime({ course: courseChoice, chapterId: 'ch-states-of-matter', lessonId: lesson.id, lessonTitle: lesson.title });
@@ -1524,7 +1528,7 @@ export const InteractiveChapterOne: React.FC<{
         </div>
       </Block>
 
-      <Block show={block === 4} no={5} from={BLOCKS[4].from} to={BLOCKS[4].to} title={BLOCKS[4].title} steps={BLOCKS[4].steps.map(i => lesson.steps[i])} mn={mn} slides={stepParts[4]} checkOpen={checkOpen(4)}>
+      <Block show={block === 4} no={5} from={BLOCKS[4].from} to={BLOCKS[4].to} title={BLOCKS[4].title} steps={BLOCKS[4].steps.map(i => lesson.steps[i])} mn={mn} slides={stepParts[4]} review={reviewParts} checkOpen={checkOpen(4)}>
         <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
           <span className="font-black">{mn ? 'Загварын хязгаар: ' : 'Limit of the model: '}</span>
           {mn ? plan.limitation.mn : plan.limitation.en}

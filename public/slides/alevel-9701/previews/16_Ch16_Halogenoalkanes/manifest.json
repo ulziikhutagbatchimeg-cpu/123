@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "16_Ch16_Halogenoalkanes",
     "slides":  [
                    {
@@ -15,11 +15,13 @@
                    },
                    {
                        "slide":  4,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  5,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  6,
@@ -79,7 +81,8 @@
                    },
                    {
                        "slide":  20,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  21,
@@ -111,7 +114,8 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  29,

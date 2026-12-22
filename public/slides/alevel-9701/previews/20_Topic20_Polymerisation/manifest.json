@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "20_Topic20_Polymerisation",
     "slides":  [
                    {
@@ -27,7 +27,8 @@
                    },
                    {
                        "slide":  7,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -43,7 +44,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -55,7 +57,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -83,7 +86,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -119,11 +123,13 @@
                    },
                    {
                        "slide":  30,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  31,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

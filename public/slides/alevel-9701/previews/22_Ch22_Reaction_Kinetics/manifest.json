@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "22_Ch22_Reaction_Kinetics",
     "slides":  [
                    {
@@ -31,7 +31,8 @@
                    },
                    {
                        "slide":  8,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  9,
@@ -43,7 +44,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -55,7 +57,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -71,7 +74,8 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
@@ -83,7 +87,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -103,7 +108,8 @@
                    },
                    {
                        "slide":  26,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  27,
@@ -115,7 +121,8 @@
                    },
                    {
                        "slide":  29,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
@@ -131,7 +138,8 @@
                    },
                    {
                        "slide":  33,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  34,
@@ -143,7 +151,8 @@
                    },
                    {
                        "slide":  36,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  37,
@@ -159,7 +168,8 @@
                    },
                    {
                        "slide":  40,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  41,
@@ -171,7 +181,8 @@
                    },
                    {
                        "slide":  43,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  44,
@@ -187,7 +198,8 @@
                    },
                    {
                        "slide":  47,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  48,
@@ -199,7 +211,8 @@
                    },
                    {
                        "slide":  50,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  51,
@@ -255,19 +268,23 @@
                    },
                    {
                        "slide":  64,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  65,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  66,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  67,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    }
                ]
 }

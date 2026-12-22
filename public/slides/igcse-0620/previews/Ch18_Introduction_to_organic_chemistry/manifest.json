@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch18_Introduction_to_organic_chemistry",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,7 +24,8 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
@@ -43,7 +45,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -51,7 +54,8 @@
                    },
                    {
                        "slide":  13,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  14,
@@ -59,7 +63,8 @@
                    },
                    {
                        "slide":  15,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
@@ -71,23 +76,28 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  21,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -95,7 +105,8 @@
                    },
                    {
                        "slide":  24,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  25,
@@ -115,7 +126,8 @@
                    },
                    {
                        "slide":  29,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    }
                ]
 }

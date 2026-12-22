@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "01_Ch1_Atomic_Structure",
     "slides":  [
                    {
@@ -15,7 +15,8 @@
                    },
                    {
                        "slide":  4,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  5,
@@ -39,7 +40,8 @@
                    },
                    {
                        "slide":  10,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  11,
@@ -63,7 +65,8 @@
                    },
                    {
                        "slide":  16,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  17,
@@ -79,7 +82,8 @@
                    },
                    {
                        "slide":  20,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  21,
@@ -95,7 +99,8 @@
                    },
                    {
                        "slide":  24,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  25,
@@ -107,15 +112,18 @@
                    },
                    {
                        "slide":  27,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  28,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
@@ -139,19 +147,23 @@
                    },
                    {
                        "slide":  35,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  36,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  37,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  38,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  39,

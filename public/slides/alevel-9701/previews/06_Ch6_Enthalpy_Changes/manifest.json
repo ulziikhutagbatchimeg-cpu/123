@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "06_Ch6_Enthalpy_Changes",
     "slides":  [
                    {
@@ -23,7 +23,8 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
@@ -47,7 +48,8 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
@@ -83,7 +85,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -99,7 +102,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -119,7 +123,8 @@
                    },
                    {
                        "slide":  30,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  31,
@@ -131,7 +136,8 @@
                    },
                    {
                        "slide":  33,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  34,
@@ -139,7 +145,8 @@
                    },
                    {
                        "slide":  35,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  36,
@@ -167,15 +174,18 @@
                    },
                    {
                        "slide":  42,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  43,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  44,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  45,
@@ -195,11 +205,13 @@
                    },
                    {
                        "slide":  49,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  50,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  51,

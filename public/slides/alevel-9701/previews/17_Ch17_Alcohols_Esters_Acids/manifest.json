@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "17_Ch17_Alcohols_Esters_Acids",
     "slides":  [
                    {
@@ -15,11 +15,13 @@
                    },
                    {
                        "slide":  4,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  5,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  6,
@@ -87,7 +89,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  23,

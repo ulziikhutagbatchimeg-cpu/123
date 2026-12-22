@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "20_Ch20_Electrochemistry",
     "slides":  [
                    {
@@ -31,7 +31,8 @@
                    },
                    {
                        "slide":  8,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  9,
@@ -75,7 +76,8 @@
                    },
                    {
                        "slide":  19,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -83,7 +85,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -143,11 +146,13 @@
                    },
                    {
                        "slide":  36,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  37,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  38,
@@ -167,7 +172,8 @@
                    },
                    {
                        "slide":  42,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  43,
@@ -191,7 +197,8 @@
                    },
                    {
                        "slide":  48,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  49,
@@ -215,7 +222,8 @@
                    },
                    {
                        "slide":  54,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  55,
@@ -235,7 +243,8 @@
                    },
                    {
                        "slide":  59,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  60,

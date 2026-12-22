@@ -95,10 +95,10 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Бодисын төлөв',
       slides: 33,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 7 },
-        { lesson: 2, from: 8, to: 15 },
-        { lesson: 3, from: 16, to: 17 },
-        { lesson: 4, from: 18, to: 33 }
+        { lesson: 1, from: 1, to: 10 },
+        { lesson: 2, from: 11, to: 18 },
+        { lesson: 3, from: 19, to: 20 },
+        { lesson: 4, from: 21, to: 33 }
       ]
     }
   ],
@@ -111,8 +111,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Атомын бүтэц',
       slides: 30,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 14 },
-        { lesson: 2, from: 15, to: 30 }
+        { lesson: 1, from: 1, to: 17 },
+        { lesson: 2, from: 18, to: 30 }
       ]
     },
     {
@@ -150,10 +150,10 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Томьёо ба урвалын тэгшитгэл',
       slides: 36,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 9 },
-        { lesson: 2, from: 10, to: 16 },
-        { lesson: 3, from: 17, to: 22 },
-        { lesson: 4, from: 23, to: 36 }
+        { lesson: 1, from: 1, to: 12 },
+        { lesson: 2, from: 13, to: 19 },
+        { lesson: 3, from: 20, to: 25 },
+        { lesson: 4, from: 26, to: 36 }
       ]
     },
     {
@@ -163,11 +163,11 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Химийн тооцоо',
       slides: 45,
       lessonSlides: [
-        { lesson: 5, from: 1, to: 10 },
-        { lesson: 6, from: 11, to: 16 },
-        { lesson: 7, from: 17, to: 22 },
-        { lesson: 8, from: 23, to: 31 },
-        { lesson: 9, from: 32, to: 45 }
+        { lesson: 5, from: 1, to: 13 },
+        { lesson: 6, from: 14, to: 19 },
+        { lesson: 7, from: 20, to: 25 },
+        { lesson: 8, from: 26, to: 34 },
+        { lesson: 9, from: 35, to: 45 }
       ]
     }
   ],
@@ -180,9 +180,9 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Электрохими',
       slides: 33,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 11 },
-        { lesson: 2, from: 12, to: 19 },
-        { lesson: 3, from: 20, to: 33 }
+        { lesson: 1, from: 1, to: 14 },
+        { lesson: 2, from: 15, to: 22 },
+        { lesson: 3, from: 23, to: 33 }
       ]
     }
   ],
@@ -195,8 +195,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Химийн энергетик',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 13 },
-        { lesson: 2, from: 14, to: 29 }
+        { lesson: 1, from: 1, to: 16 },
+        { lesson: 2, from: 17, to: 29 }
       ]
     }
   ],
@@ -210,8 +210,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Урвалын хурд',
       slides: 30,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 13 },
-        { lesson: 2, from: 14, to: 30 }
+        { lesson: 1, from: 1, to: 16 },
+        { lesson: 2, from: 17, to: 30 }
       ]
     },
     {
@@ -221,8 +221,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Буцаах урвал ба тэнцвэр',
       slides: 29,
       lessonSlides: [
-        { lesson: 3, from: 1, to: 10 },
-        { lesson: 4, from: 11, to: 29 }
+        { lesson: 3, from: 1, to: 13 },
+        { lesson: 4, from: 14, to: 29 }
       ]
     },
     {
@@ -232,8 +232,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Исэлдэлт-бууралтын урвал',
       slides: 28,
       lessonSlides: [
-        { lesson: 5, from: 1, to: 12 },
-        { lesson: 6, from: 13, to: 28 }
+        { lesson: 5, from: 1, to: 15 },
+        { lesson: 6, from: 16, to: 28 }
       ]
     }
   ],
@@ -247,8 +247,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Хүчил ба суурь',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 12 },
-        { lesson: 2, from: 13, to: 29 }
+        { lesson: 1, from: 1, to: 15 },
+        { lesson: 2, from: 16, to: 29 }
       ]
     },
     {
@@ -258,8 +258,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Давс бэлтгэх',
       slides: 28,
       lessonSlides: [
-        { lesson: 3, from: 1, to: 12 },
-        { lesson: 4, from: 13, to: 28 }
+        { lesson: 3, from: 1, to: 15 },
+        { lesson: 4, from: 16, to: 28 }
       ]
     }
   ],
@@ -272,8 +272,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Үелэх систем',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 12 },
-        { lesson: 2, from: 13, to: 29 }
+        { lesson: 1, from: 1, to: 15 },
+        { lesson: 2, from: 16, to: 29 }
       ]
     }
   ],
@@ -286,8 +286,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Металл элемент ба хайлш',
       slides: 28,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 11 },
-        { lesson: 2, from: 12, to: 28 }
+        { lesson: 1, from: 1, to: 14 },
+        { lesson: 2, from: 15, to: 28 }
       ]
     },
     {
@@ -305,8 +305,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Металлыг гаргаж авах ба зэврэлт',
       slides: 28,
       lessonSlides: [
-        { lesson: 4, from: 1, to: 11 },
-        { lesson: 5, from: 12, to: 28 }
+        { lesson: 4, from: 1, to: 14 },
+        { lesson: 5, from: 15, to: 28 }
       ]
     }
   ],
@@ -318,8 +318,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Байгаль орчны хими',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 12 },
-        { lesson: 2, from: 13, to: 29 }
+        { lesson: 1, from: 1, to: 15 },
+        { lesson: 2, from: 16, to: 29 }
       ]
     }
   ],
@@ -331,8 +331,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Органик химийн танилцуулга',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 12 },
-        { lesson: 2, from: 13, to: 29 }
+        { lesson: 1, from: 1, to: 15 },
+        { lesson: 2, from: 16, to: 29 }
       ]
     },
     {
@@ -342,8 +342,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Органик нэгдлүүдийн урвал',
       slides: 29,
       lessonSlides: [
-        { lesson: 3, from: 1, to: 11 },
-        { lesson: 4, from: 12, to: 29 }
+        { lesson: 3, from: 1, to: 14 },
+        { lesson: 4, from: 15, to: 29 }
       ]
     },
     {
@@ -353,8 +353,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Нефть-химийн бүтээгдэхүүн ба полимер',
       slides: 29,
       lessonSlides: [
-        { lesson: 5, from: 1, to: 10 },
-        { lesson: 6, from: 11, to: 29 }
+        { lesson: 5, from: 1, to: 13 },
+        { lesson: 6, from: 14, to: 29 }
       ]
     }
   ],
@@ -366,8 +366,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Туршилтын загвар ба салгалт',
       slides: 29,
       lessonSlides: [
-        { lesson: 1, from: 1, to: 10 },
-        { lesson: 2, from: 11, to: 29 }
+        { lesson: 1, from: 1, to: 13 },
+        { lesson: 2, from: 14, to: 29 }
       ]
     },
     {
@@ -377,8 +377,8 @@ export const CHAPTER_SLIDES: Record<string, SlideDeck[]> = {
       titleMn: 'Химийн шинжилгээ',
       slides: 29,
       lessonSlides: [
-        { lesson: 3, from: 1, to: 11 },
-        { lesson: 4, from: 12, to: 29 }
+        { lesson: 3, from: 1, to: 14 },
+        { lesson: 4, from: 15, to: 29 }
       ]
     }
   ],
@@ -622,6 +622,54 @@ export const lessonSlides = (chapterId: string, lesson: number): SlidePart[] =>
     const own = deck.lessonSlides.find(l => l.lesson === lesson);
     return own ? [{ deck, from: own.from, to: own.to }] : [];
   });
+
+// The first of the closing review slides of each IGCSE deck: the slides after its «Evaluate: judge and justify» slide
+// (exam practice, exam tips, error clinic, summary, concept map, self-check, why it matters, exit ticket). A lesson
+// shows them folded as optional review under its last step, so its steps keep the slides that teach. Read from the
+// decks on 2026-12-22. The 9701 decks end in different ways, so they have none here.
+const REVIEW_FROM: Record<string, number> = {
+  'Ch01_States_of_matter.pptx': 26,
+  'Ch02_Atomic_structure.pptx': 23,
+  'Ch03_L1_Covalent_bonding.pptx': 23,
+  'Ch03_L2_Ionic_bonding.pptx': 22,
+  'Ch03_L3_Giant_structures.pptx': 23,
+  'Ch04_Formulae_and_Equations.pptx': 29,
+  'Ch05_Chemical_Calculations.pptx': 38,
+  'Ch06_Electrochemistry.pptx': 26,
+  'Ch07_Chemical_energetics.pptx': 22,
+  'Ch08_Rates_of_reaction.pptx': 23,
+  'Ch09_Reversible_reactions_and_equilibrium.pptx': 22,
+  'Ch10_Redox_reactions.pptx': 21,
+  'Ch11_Acids_and_bases.pptx': 22,
+  'Ch12_Preparation_of_salts.pptx': 21,
+  'Ch13_The_Periodic_Table.pptx': 22,
+  'Ch14_Metallic_elements_and_alloys.pptx': 21,
+  'Ch15_Reactivity_of_metals.pptx': 19,
+  'Ch16_Extraction_and_corrosion_of_metals.pptx': 21,
+  'Ch17_Chemistry_of_our_environment.pptx': 22,
+  'Ch18_Introduction_to_organic_chemistry.pptx': 22,
+  'Ch19_Reactions_of_organic_compounds.pptx': 22,
+  'Ch20_Petrochemicals_and_polymers.pptx': 22,
+  'Ch21_Experimental_design_and_separation.pptx': 22,
+  'Ch22_Chemical_analysis.pptx': 22
+};
+
+// Splits a lesson's slides into the slides that teach (main) and the deck's closing review slides (review)
+export const splitReview = (parts: SlidePart[]): { main: SlidePart[]; review: SlidePart[] } => {
+  const main: SlidePart[] = [];
+  const review: SlidePart[] = [];
+  for (const p of parts) {
+    const from = REVIEW_FROM[p.deck.file];
+    if (from === undefined || p.to < from) main.push(p);
+    else if (p.from >= from) review.push(p);
+    else {
+      main.push({ deck: p.deck, from: p.from, to: from - 1 });
+      review.push({ deck: p.deck, from, to: p.to });
+    }
+  }
+  // A lesson made only of review slides keeps them as its steps
+  return main.length > 0 ? { main, review } : { main: parts, review: [] };
+};
 
 // The slides of [lo, hi) counted from the first slide of the parts
 const sliceParts = (parts: SlidePart[], lo: number, hi: number): SlidePart[] => {

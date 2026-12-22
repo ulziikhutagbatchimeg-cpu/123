@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch05_Chemical_Calculations",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,11 +24,13 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -47,11 +50,13 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  14,
@@ -59,15 +64,18 @@
                    },
                    {
                        "slide":  15,
-                       "steps":  9
+                       "steps":  9,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
-                       "steps":  9
+                       "steps":  9,
+                       "ask":  true
                    },
                    {
                        "slide":  17,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  18,
@@ -83,11 +91,13 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -95,11 +105,13 @@
                    },
                    {
                        "slide":  24,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  25,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -111,11 +123,13 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
@@ -131,11 +145,13 @@
                    },
                    {
                        "slide":  33,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  34,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  35,
@@ -147,19 +163,23 @@
                    },
                    {
                        "slide":  37,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  38,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  39,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  40,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  41,
@@ -179,7 +199,8 @@
                    },
                    {
                        "slide":  45,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

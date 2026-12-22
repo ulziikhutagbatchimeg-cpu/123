@@ -2,7 +2,8 @@
 # animations with clicks. Needs Microsoft PowerPoint on this computer. The .pptx files are opened read-only; every change
 # made to a shape while rendering is undone before the file is closed.
 # Writes previews\<deck>\NN-KK.jpg (slide NN, step KK, starting at 00) and previews\<deck>\manifest.json.
-# Run again after a teacher edits a deck: the previews of that deck are rebuilt from scratch.
+# Run again after a teacher edits a deck: the previews of that deck are rebuilt from scratch. Then run tag-slides.ps1,
+# which marks the question slides (and any slide whose animation hides something) in the rebuilt manifests.
 param(
   # The .pptx source files stay outside the website (decks\igcse-0620). The pictures go to public, so students can see them.
   [string]$DeckDir = (Join-Path $PSScriptRoot '..\decks\igcse-0620'),

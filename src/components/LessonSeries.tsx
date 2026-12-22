@@ -27,7 +27,7 @@ import type { GlossaryTerm, PracticeItem } from '../data/statesLessonSupport';
 import { cambridgeGrade } from '../lib/grade';
 import { recordActivity } from '../lib/activity';
 import { useApp } from '../context/AppContext';
-import { lessonSlides, lessonStepParts, slideRangeLabel } from '../data/chapterSlides';
+import { lessonSlides, lessonStepParts, slideRangeLabel, splitReview } from '../data/chapterSlides';
 import { StatesGlossary } from './StatesGlossary';
 import {
   Block,
@@ -282,13 +282,15 @@ export const LessonSeries: React.FC<{
   const lesson = lessons[active];
   const lessonWidgets = ([] as LessonWidget[]).concat(widgets?.[lesson.id] ?? []);
   // Each step shows the slides the lesson names for it; otherwise the lesson's slides are shared out over its steps
-  // in proportion to the minutes of each step
+  // in proportion to the minutes of each step. The deck's closing review slides are folded under the last step instead.
   const stepMinutes = lesson.steps.map(s => s.to - s.from);
   const lessonParts = lessonSlides(chapterId, lesson.number);
+  const { main: teachParts, review: splitOff } = splitReview(lessonParts);
+  const reviewParts = lesson.stepSlides ? [] : splitOff;
   const stepParts =
     lesson.stepSlides && lessonParts.length > 0
       ? lesson.stepSlides.map(runs => runs.map(([from, to]) => ({ deck: lessonParts[0].deck, from, to })))
-      : lessonStepParts(lessonParts, stepMinutes);
+      : lessonStepParts(teachParts, stepMinutes);
   // One line over a set of questions: the step and slides of the lesson they are about
   const aboutStep = (i: number, what: Bi): Bi => ({
     mn: `${what.mn} ${i + 1}-р алхам «${lesson.steps[i]?.title.mn ?? ''}»-ын агуулгаас (${slideRangeLabel(stepParts[i] ?? [], true)})`,
@@ -538,6 +540,7 @@ export const LessonSeries: React.FC<{
           steps={[s]}
           mn={mn}
           slides={stepParts[i]}
+          review={i === lesson.steps.length - 1 ? reviewParts : undefined}
           checkOpen={checkOpen(i)}
           aims={goals ? <StepGoals goals={goals} step={i} mn={mn} /> : undefined}
         >

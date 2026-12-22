@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch06_Electrochemistry",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,11 +24,13 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -39,11 +42,13 @@
                    },
                    {
                        "slide":  10,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  11,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -55,7 +60,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  11
+                       "steps":  11,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -71,7 +77,8 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
@@ -99,7 +106,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -107,11 +115,13 @@
                    },
                    {
                        "slide":  27,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  28,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
@@ -131,7 +141,8 @@
                    },
                    {
                        "slide":  33,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

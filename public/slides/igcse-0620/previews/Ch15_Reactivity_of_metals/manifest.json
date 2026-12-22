@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch15_Reactivity_of_metals",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,7 +24,8 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
@@ -39,7 +41,8 @@
                    },
                    {
                        "slide":  10,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  11,
@@ -47,11 +50,13 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  14,
@@ -63,19 +68,23 @@
                    },
                    {
                        "slide":  16,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  17,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  18,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -83,7 +92,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -103,7 +113,8 @@
                    },
                    {
                        "slide":  26,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    }
                ]
 }

@@ -29,150 +29,151 @@ import { IG12_LESSONS_B, IG12_PRACTICE_B } from './igcseCh12LessonsB';
 // Chapter 12: the slides of each step (lessons 1–2 Ch21, 3–4 Ch22), by the stage the deck's notes give the slide
 const IG12_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch21: start + hook, plan | key terms, objectives, retrieval | apparatus, variables | filtration, distillation | fractional, choosing
-  1: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6]], [[7, 8]], [[9, 10]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[10, 11]], [[12, 13]]],
   // hinge 1, chromatography + explore | Rf, you do | purity, hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[11, 12], [24, 24]], [[13, 14]], [[15, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]],
+  2: [[[7, 7], [14, 15]], [[16, 17]], [[18, 20]], [[21, 24]], [[25, 29]]],
   // Ch22: start + hook, plan | key terms, objectives, retrieval | flame tests, NaOH + explore | NH3, hinge 1 | anions
-  3: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6], [24, 24]], [[7, 8]], [[9, 11]]],
+  3: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[7, 9]], [[10, 11]], [[12, 14]]],
   // gases, hinge 2 | we do | titration, you do, hinge 3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  4: [[[12, 13]], [[14, 14]], [[15, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]]
+  4: [[[15, 16]], [[17, 17]], [[18, 20]], [[21, 24]], [[25, 29]]]
 };
 
 // Chapter 11: the slides of each step (lessons 1–2 Ch18, 3–4 Ch19, 5–6 Ch20), by the stage the deck's notes give the slide
 const IG11_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch18: start + hook, plan | key terms, objectives, retrieval | formulae, homologous series | four series, we do, alkanes/alkenes + explore | hinge 1, isomers
-  1: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6]], [[7, 9], [24, 24]], [[10, 12]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[7, 7], [10, 12]], [[13, 15]]],
   // alcohols, acids | esters, you do | hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[13, 13]], [[14, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]],
+  2: [[[16, 16]], [[17, 18]], [[19, 20]], [[21, 24]], [[25, 29]]],
   // Ch19: start + hook, plan | key terms, objectives, retrieval | alkanes, cracking + explore | addition, bromine, hinge 1 | ethanol methods, uses
-  3: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6], [24, 24]], [[7, 9]], [[10, 11]]],
+  3: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[7, 9]], [[10, 12]], [[13, 14]]],
   // we do ethanol, acids | esterification, you do | hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  4: [[[12, 13]], [[14, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]],
+  4: [[[15, 16]], [[17, 18]], [[19, 20]], [[21, 24]], [[25, 29]]],
   // Ch20: start + hook, plan | key terms, objectives, retrieval | distillation, fractions + explore | trends, hinge 1, we do | polymers
-  5: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6], [24, 24]], [[7, 9]], [[10, 10]]],
+  5: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[7, 9]], [[10, 12]], [[13, 13]]],
   // repeat units, we do | condensation, comparison | plastics, hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  6: [[[11, 12]], [[13, 14]], [[15, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]]
+  6: [[[14, 15]], [[16, 17]], [[18, 20]], [[21, 24]], [[25, 29]]]
 };
 
 // Chapter 10: the slides of each step of the Ch17 deck, by the stage its notes give the slide
 const IG10_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // start + hook, plan | key terms, objectives, retrieval, air | pollutants, acid rain | greenhouse, climate + explore | converters, hinges 1–2
-  1: [[[1, 1], [22, 23]], [[2, 5]], [[6, 7]], [[8, 9], [24, 24]], [[10, 12]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6], [8, 8]], [[9, 10]], [[7, 7], [11, 12]], [[13, 15]]],
   // water tests | treatment, we do | you do, hinge 3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[13, 13]], [[14, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]]
+  2: [[[16, 16]], [[17, 18]], [[19, 20]], [[21, 24]], [[25, 29]]]
 };
 
 // Chapter 9: the slides of each step (lessons 1–2 Ch14, 3 Ch15, 4–5 Ch16), by the stage the deck's notes give the slide
 const IG9_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch14: start + hook, plan | key terms, objectives, retrieval | metals vs non-metals, why | reactions, equations, hinge 1 | uses, alloys
-  1: [[[1, 1], [21, 22]], [[2, 4]], [[5, 6]], [[7, 9]], [[10, 11]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[10, 12]], [[13, 14]]],
   // common alloys + explore | why harder, hinge 2 | you do, hinge 3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[12, 12], [23, 23]], [[13, 14]], [[15, 16]], [[17, 18], [24, 25]], [[19, 20], [26, 28]]],
+  2: [[[7, 7], [15, 15]], [[16, 17]], [[18, 19]], [[20, 23]], [[24, 28]]],
   // Ch15 (one lesson): start…retrieval + hook, plan | series, evidence, we do | displacement, grid, hinge 1 + explore |
   // redox, aluminium, you do, hinge 2 | exam, tips, summary, exit + evaluate…value
-  3: [[[1, 4], [19, 20]], [[5, 7]], [[8, 10], [21, 21]], [[11, 14]], [[15, 18], [22, 26]]],
+  3: [[[1, 6]], [[8, 10]], [[7, 7], [11, 13]], [[14, 17]], [[18, 26]]],
   // Ch16: start + hook, plan | key terms, objectives, retrieval | methods, blast furnace | equations, hinge 1, aluminium + explore | we do, rusting
-  4: [[[1, 1], [21, 22]], [[2, 4]], [[5, 6]], [[7, 9], [23, 23]], [[10, 11]]],
+  4: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[7, 7], [10, 12]], [[13, 14]]],
   // barrier methods | sacrificial, hinges 2–3 | you do | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  5: [[[12, 12]], [[13, 15]], [[16, 16]], [[17, 18], [24, 25]], [[19, 20], [26, 28]]]
+  5: [[[15, 15]], [[16, 18]], [[19, 19]], [[20, 23]], [[24, 28]]]
 };
 
 // Chapter 8: the slides of each step of the Ch13 deck, by the stage its notes give the slide
 const IG8_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // start + hook, plan | key terms, objectives, retrieval | organising, ion charges | Group I, trends, we do + explore | hinge 1, halogens, displacement
-  1: [[[1, 1], [22, 23]], [[2, 4]], [[5, 6]], [[7, 9], [24, 24]], [[10, 12]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[7, 7], [10, 12]], [[13, 15]]],
   // grid, hinge 2 | transition, noble gases | you do, hinge 3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[13, 14]], [[15, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]]
+  2: [[[16, 17]], [[18, 18]], [[19, 20]], [[21, 24]], [[25, 29]]]
 };
 
 // Chapter 7: the slides of each step (lessons 1–2 Ch11, 3–4 Ch12), by the stage the deck's notes give the slide
 const IG7_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch11: start + hook, plan | key terms, objectives, retrieval | indicators, pH, we do + explore | reactions of acids, we do | bases, hinge 1, proton transfer
-  1: [[[1, 1], [22, 23]], [[2, 4]], [[5, 7], [24, 24]], [[8, 9]], [[10, 12]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[7, 10]], [[11, 12]], [[13, 15]]],
   // strong and weak | you do | oxides, hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[13, 13]], [[14, 14]], [[15, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]],
+  2: [[[16, 16]], [[17, 17]], [[18, 20]], [[21, 24]], [[25, 29]]],
   // Ch12: start + hook, plan | key terms, objectives, retrieval | solubility, we do, hydrated salts | method A, we do | titration, hinge 1, precipitation
-  3: [[[1, 1], [21, 22]], [[2, 4]], [[5, 7]], [[8, 9]], [[10, 12]]],
+  3: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 10]], [[11, 12]], [[13, 15]]],
   // we do precipitation + explore | choosing, you do | hinge 2 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  4: [[[13, 13], [23, 23]], [[14, 15]], [[16, 16]], [[17, 18], [24, 25]], [[19, 20], [26, 28]]]
+  4: [[[7, 7], [16, 16]], [[17, 18]], [[19, 19]], [[20, 23]], [[24, 28]]]
 };
 
 // Chapter 6: the slides of each step (lessons 1–2 Ch08, 3–4 Ch09, 5–6 Ch10), by the stage the deck's notes give the slide
 const IG6_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch08: start + hook, plan | key terms, objectives, retrieval | measuring, graph | factors, surface area, cross, data | hinge 1, catalysts, collision theory
-  1: [[[1, 1], [23, 24]], [[2, 4]], [[5, 6]], [[7, 10]], [[11, 13]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 9]], [[10, 13]], [[14, 16]]],
   // explaining factors + explore | you do | hinges 2–3, evaluating methods | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[14, 14], [25, 25]], [[15, 15]], [[16, 18]], [[19, 20], [26, 27]], [[21, 22], [28, 30]]],
+  2: [[[7, 7], [17, 17]], [[18, 18]], [[19, 21]], [[22, 25]], [[26, 30]]],
   // Ch09: start + hook, plan | key terms, objectives, retrieval | reversible, water tests, hinge 1 | dynamic equilibrium + explore | conditions, we do
-  3: [[[1, 1], [22, 23]], [[2, 4]], [[5, 7]], [[8, 8], [24, 24]], [[9, 10]]],
+  3: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 10]], [[7, 7], [11, 11]], [[12, 13]]],
   // Haber + conditions | Contact, hinges 2–3 | fertilisers, you do | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  4: [[[11, 12]], [[13, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]],
+  4: [[[14, 15]], [[16, 18]], [[19, 20]], [[21, 24]], [[25, 29]]],
   // Ch10: start + hook, plan | key terms, objectives, retrieval | oxygen, we do, Roman numerals | hinge 1, OIL RIG + explore | oxidation numbers, we do, agents
-  5: [[[1, 1], [21, 22]], [[2, 4]], [[5, 7]], [[8, 9], [23, 23]], [[10, 12]]],
+  5: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[8, 10]], [[7, 7], [11, 12]], [[13, 15]]],
   // colour tests | you do | hinges 2–3 | exam, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  6: [[[13, 13]], [[14, 14]], [[15, 16]], [[17, 18], [24, 25]], [[19, 20], [26, 28]]]
+  6: [[[16, 16]], [[17, 17]], [[18, 19]], [[20, 23]], [[24, 28]]]
 };
 
 // Chapter 5: the slides of each step of the Ch07 deck, by the stage its notes give the slide
 const IG5_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // start + hook, plan | key terms, objectives, retrieval, changes | exo/endo, we do | pathway diagrams, hinge 1, you do + explore | bonds, worked example
-  1: [[[1, 1], [22, 23]], [[2, 5]], [[6, 7]], [[8, 11], [24, 24]], [[12, 13]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 6], [8, 8]], [[9, 10]], [[7, 7], [11, 14]], [[15, 16]]],
   // we do | you do | hinges 2–3 | exam practice, tips + evaluate, error clinic | summary, exit + concept map, self-check, value
-  2: [[[14, 14]], [[15, 15]], [[16, 17]], [[18, 19], [25, 26]], [[20, 21], [27, 29]]]
+  2: [[[17, 17]], [[18, 18]], [[19, 20]], [[21, 24]], [[25, 29]]]
 };
 
 // Chapter 4: the slides of each step of the Ch06 deck, by the stage its notes give the slide
 const IG4_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // start + hook, plan | key words, criteria, retrieval | conductivity, cell, sorter | PbBr₂ lab, half-equations | predict molten
-  1: [[[1, 1], [26, 27]], [[2, 5]], [[6, 8]], [[9, 10]], [[11, 11]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 7]], [[9, 11]], [[12, 13]], [[14, 14]]],
   // which ions win | brine, H₂SO₄, virtual lab | name the products + explore | CuSO₄, practical | electroplating, hinges
-  2: [[[12, 12]], [[13, 14]], [[15, 15], [28, 28]], [[16, 17]], [[18, 19]]],
+  2: [[[15, 15]], [[16, 17]], [[8, 8], [18, 18]], [[19, 20]], [[21, 22]]],
   // fuel cells | marks lost + evaluate, error clinic | Paper 1/2 | Paper 3/4 | summary, exit + concept map, self-check, value
-  3: [[[20, 20]], [[21, 21], [29, 30]], [[22, 22]], [[23, 23]], [[24, 25], [31, 33]]]
+  3: [[[23, 23]], [[24, 25], [28, 28]], [[26, 26]], [[27, 27]], [[29, 33]]]
 };
 
 // Chapter 3: the slides of each step, by the stage the deck's notes give the slide. Lessons 1–4 are Ch04 slides,
-// lessons 5–9 Ch05 slides; the review slides (hook, plan, explore, evaluate, error clinic, concept map, self-check,
-// value) go to the first or last lesson of their deck, or to the step they explore.
+// lessons 5–9 Ch05 slides; the hook, plan, explore, evaluate, error clinic, concept map, self-check and value slides
+// go to the first or last lesson of their deck, or to the step they explore.
+// The numbers are those of the decks today (scripts/render-slides.ps1), where those slides sit among the others.
 const IG3_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
   // Ch04: start + hook, plan | key words, criteria, retrieval | naming | covalent formulae | formula from a diagram
-  1: [[[1, 1], [29, 30]], [[2, 5]], [[6, 7]], [[8, 8]], [[9, 9]]],
+  1: [[[1, 2], [5, 5]], [[3, 4], [6, 7]], [[9, 10]], [[11, 11]], [[12, 12]]],
   // ion charges | worked formulae | formula machine | word → balanced equation + explore | balance these, state symbols
-  2: [[[10, 10]], [[11, 11]], [[12, 12]], [[13, 14], [31, 31]], [[15, 16]]],
+  2: [[[13, 13]], [[14, 14]], [[15, 15]], [[8, 8], [16, 17]], [[18, 19]]],
   // ionic equations | virtual lab | full and ionic | Ar, Mr, reacting masses | practical
-  3: [[[17, 17]], [[18, 18]], [[19, 19]], [[20, 21]], [[22, 22]]],
+  3: [[[20, 20]], [[21, 21]], [[22, 22]], [[23, 24]], [[25, 25]]],
   // hinges | marks lost + evaluate, error clinic | Paper 1/2 | Paper 3/4 | summary, exit + concept map, self-check, value
-  4: [[[23, 23]], [[24, 24], [32, 33]], [[25, 25]], [[26, 26]], [[27, 28], [34, 36]]],
+  4: [[[26, 26]], [[27, 28], [31, 31]], [[29, 29]], [[30, 30]], [[32, 36]]],
   // Ch05: start + hook, plan | key words, criteria, retrieval | formula → mole, simple proportion | the mole | practice
-  5: [[[1, 1], [38, 39]], [[2, 4]], [[5, 6]], [[7, 8]], [[9, 10]]],
+  5: [[[1, 2], [5, 5]], [[3, 4], [6, 6]], [[7, 7], [9, 9]], [[10, 11]], [[12, 13]]],
   // empirical method | molecular, hydrated | you do | footbridge | 4-step method
-  6: [[[11, 11]], [[12, 12]], [[13, 14]], [[15, 15]], [[16, 16]]],
+  6: [[[14, 14]], [[15, 15]], [[16, 17]], [[18, 18]], [[19, 19]]],
   // limiting simulator + explore | which is limiting | extra practice | percentages | percentages practice
-  7: [[[17, 17], [40, 40]], [[18, 18]], [[19, 19]], [[20, 20]], [[21, 22]]],
+  7: [[[8, 8], [20, 20]], [[21, 21]], [[22, 22]], [[23, 23]], [[24, 25]]],
   // gases | gas worked example + practice | concentration | titration + virtual lab | extra practice
-  8: [[[23, 23]], [[24, 26]], [[27, 28]], [[29, 30]], [[31, 31]]],
+  8: [[[26, 26]], [[27, 29]], [[30, 31]], [[32, 33]], [[34, 34]]],
   // hinges | marks lost + evaluate, error clinic | Paper 4 (1) | Paper 4 (2) | mole map, exit + concept map, self-check, value
-  9: [[[32, 32]], [[33, 33], [41, 42]], [[34, 34]], [[35, 35]], [[36, 37], [43, 45]]]
+  9: [[[35, 35]], [[36, 37], [40, 40]], [[38, 38]], [[39, 39]], [[41, 45]]]
 };
 
 // Chapter 2: the slides of each step, by the stage each deck's notes give the slide (start, retrieval, I do, we do,
-// you do, hinge, exam, exit). The extra slides at the end of each deck (hook, plan, explore, evaluate, error clinic,
-// concept map, self-check, value) go to the step they belong to.
+// you do, hinge, exam, exit). The hook, plan, explore, evaluate, error clinic, concept map, self-check and value
+// slides go to the step they belong to.
 const IG2_STEP_SLIDES: Record<number, Array<Array<[number, number]>>> = {
-  // Ch02 slides 1–14: start, key terms, objectives, retrieval | I do | we do + hinge 1 | isotopes, Ar, you do | hinge 2
-  1: [[[1, 4]], [[5, 6]], [[7, 8]], [[9, 13]], [[14, 14]]],
-  // Ch02 slides 15–30: hook + plan | shells, Periodic Table, explore | you do + hinge 3 | exam, tips, evaluate, error
+  // Ch02 lesson 1: start, key terms, objectives, retrieval | I do | we do + hinge 1 | isotopes, Ar, you do | hinge 2
+  1: [[[1, 1], [3, 4], [6, 6]], [[8, 9]], [[10, 11]], [[12, 16]], [[17, 17]]],
+  // Ch02 lesson 2: hook + plan | shells, Periodic Table, explore | you do + hinge 3 | exam, tips, evaluate, error
   // clinic | summary, exit ticket, concept map, self-check, value
-  2: [[[23, 24]], [[15, 16], [25, 25]], [[17, 18]], [[19, 20], [26, 27]], [[21, 22], [28, 30]]],
+  2: [[[2, 2], [5, 5]], [[7, 7], [18, 19]], [[20, 21]], [[22, 25]], [[26, 30]]],
   // Ch03 L1 covalent: start…retrieval + hook, plan | mixtures, shared pair, explore | dot-and-cross | properties +
   // hinges | tips, summary, exit, evaluate…value
-  3: [[[1, 4], [22, 23]], [[5, 7], [24, 24]], [[8, 13]], [[14, 18]], [[19, 21], [25, 29]]],
+  3: [[[1, 6]], [[7, 10]], [[11, 16]], [[17, 21]], [[22, 29]]],
   // Ch03 L2 ionic: start…retrieval + hook, plan | ions, NaCl, explore | LiF, MgO, you do | lattice, properties |
   // hinges, tips, summary, exit, evaluate…value
-  4: [[[1, 4], [21, 22]], [[5, 7], [23, 23]], [[8, 10]], [[11, 14]], [[15, 20], [24, 28]]],
+  4: [[[1, 6]], [[7, 10]], [[11, 13]], [[14, 17]], [[18, 28]]],
   // Ch03 L3 giant: start…retrieval + hook, plan | giant, diamond, graphite, explore | table, uses, SiO₂ | metals,
   // four structures | hinges, tips, summary, exit, evaluate…value
-  5: [[[1, 4], [22, 23]], [[5, 7], [24, 24]], [[8, 11]], [[12, 15]], [[16, 21], [25, 29]]]
+  5: [[[1, 6]], [[7, 10]], [[11, 14]], [[15, 18]], [[19, 29]]]
 };
 
 // The lesson series of each IGCSE 0620 chapter, keyed by the app's chapter id, laid out as the 9701 lattice-energy

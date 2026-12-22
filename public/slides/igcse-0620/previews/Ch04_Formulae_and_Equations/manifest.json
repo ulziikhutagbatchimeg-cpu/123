@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch04_Formulae_and_Equations",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,11 +24,13 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -47,7 +50,8 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  8
+                       "steps":  8,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
@@ -71,7 +75,8 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  9
+                       "steps":  9,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
@@ -87,7 +92,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -95,7 +101,8 @@
                    },
                    {
                        "slide":  24,
-                       "steps":  9
+                       "steps":  9,
+                       "ask":  true
                    },
                    {
                        "slide":  25,
@@ -111,7 +118,8 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
@@ -119,11 +127,13 @@
                    },
                    {
                        "slide":  30,
-                       "steps":  8
+                       "steps":  8,
+                       "ask":  true
                    },
                    {
                        "slide":  31,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  32,
@@ -143,7 +153,8 @@
                    },
                    {
                        "slide":  36,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "18_Ch18_Carbonyl_Compounds",
     "slides":  [
                    {
@@ -15,11 +15,13 @@
                    },
                    {
                        "slide":  4,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  5,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  6,
@@ -107,11 +109,13 @@
                    },
                    {
                        "slide":  27,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  28,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  29,

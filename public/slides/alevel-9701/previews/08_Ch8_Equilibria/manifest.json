@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "08_Ch8_Equilibria",
     "slides":  [
                    {
@@ -23,7 +23,8 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
@@ -43,7 +44,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -59,7 +61,8 @@
                    },
                    {
                        "slide":  15,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
@@ -67,7 +70,8 @@
                    },
                    {
                        "slide":  17,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  18,
@@ -75,7 +79,8 @@
                    },
                    {
                        "slide":  19,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -99,7 +104,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -111,15 +117,18 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  29,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  31,
@@ -143,7 +152,8 @@
                    },
                    {
                        "slide":  36,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  37,
@@ -155,7 +165,8 @@
                    },
                    {
                        "slide":  39,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  40,
@@ -179,7 +190,8 @@
                    },
                    {
                        "slide":  45,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  46,
@@ -187,11 +199,13 @@
                    },
                    {
                        "slide":  47,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  48,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  49,
@@ -207,11 +221,13 @@
                    },
                    {
                        "slide":  52,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  53,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  54,
@@ -231,11 +247,13 @@
                    },
                    {
                        "slide":  58,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  59,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  60,

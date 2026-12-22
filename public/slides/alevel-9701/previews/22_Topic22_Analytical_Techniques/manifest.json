@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "22_Topic22_Analytical_Techniques",
     "slides":  [
                    {
@@ -27,7 +27,8 @@
                    },
                    {
                        "slide":  7,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -59,7 +60,8 @@
                    },
                    {
                        "slide":  15,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  16,
@@ -75,7 +77,8 @@
                    },
                    {
                        "slide":  19,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -87,7 +90,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -107,7 +111,8 @@
                    },
                    {
                        "slide":  27,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  28,
@@ -119,7 +124,8 @@
                    },
                    {
                        "slide":  30,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  31,
@@ -135,7 +141,8 @@
                    },
                    {
                        "slide":  34,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  35,
@@ -175,19 +182,23 @@
                    },
                    {
                        "slide":  44,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  45,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  46,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  47,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

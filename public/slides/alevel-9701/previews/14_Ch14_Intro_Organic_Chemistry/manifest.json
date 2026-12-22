@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "14_Ch14_Intro_Organic_Chemistry",
     "slides":  [
                    {
@@ -19,7 +19,8 @@
                    },
                    {
                        "slide":  5,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  6,
@@ -55,7 +56,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  15,

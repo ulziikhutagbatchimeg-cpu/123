@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "Ch12_Preparation_of_salts",
     "slides":  [
                    {
@@ -7,7 +7,8 @@
                    },
                    {
                        "slide":  2,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  3,
@@ -23,7 +24,8 @@
                    },
                    {
                        "slide":  6,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  7,
@@ -35,7 +37,8 @@
                    },
                    {
                        "slide":  9,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  10,
@@ -47,7 +50,8 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
@@ -55,7 +59,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -63,7 +68,8 @@
                    },
                    {
                        "slide":  16,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  17,
@@ -71,19 +77,23 @@
                    },
                    {
                        "slide":  18,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  19,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  21,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -91,7 +101,8 @@
                    },
                    {
                        "slide":  23,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  24,
@@ -111,7 +122,8 @@
                    },
                    {
                        "slide":  28,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    }
                ]
 }

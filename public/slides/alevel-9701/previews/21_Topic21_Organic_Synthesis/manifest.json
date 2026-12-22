@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "21_Topic21_Organic_Synthesis",
     "slides":  [
                    {
@@ -27,7 +27,8 @@
                    },
                    {
                        "slide":  7,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  8,
@@ -43,7 +44,8 @@
                    },
                    {
                        "slide":  11,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  12,
@@ -55,7 +57,8 @@
                    },
                    {
                        "slide":  14,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  15,
@@ -83,7 +86,8 @@
                    },
                    {
                        "slide":  21,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  22,
@@ -99,11 +103,13 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
-                       "steps":  2
+                       "steps":  2,
+                       "ask":  true
                    },
                    {
                        "slide":  27,
@@ -135,19 +141,23 @@
                    },
                    {
                        "slide":  34,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  35,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  36,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  37,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    }
                ]
 }

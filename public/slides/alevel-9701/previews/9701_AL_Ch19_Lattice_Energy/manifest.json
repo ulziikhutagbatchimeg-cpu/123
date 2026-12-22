@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "9701_AL_Ch19_Lattice_Energy",
     "slides":  [
                    {
@@ -31,7 +31,8 @@
                    },
                    {
                        "slide":  8,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  9,
@@ -47,7 +48,8 @@
                    },
                    {
                        "slide":  12,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  13,
@@ -87,7 +89,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -99,7 +102,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  9
+                       "steps":  9,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -115,7 +119,8 @@
                    },
                    {
                        "slide":  29,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  30,
@@ -123,7 +128,8 @@
                    },
                    {
                        "slide":  31,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  32,
@@ -151,7 +157,8 @@
                    },
                    {
                        "slide":  38,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  39,
@@ -171,7 +178,8 @@
                    },
                    {
                        "slide":  43,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  44,
@@ -195,7 +203,8 @@
                    },
                    {
                        "slide":  49,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  50,
@@ -215,7 +224,8 @@
                    },
                    {
                        "slide":  54,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  55,
@@ -239,7 +249,8 @@
                    },
                    {
                        "slide":  60,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  61,
@@ -259,7 +270,8 @@
                    },
                    {
                        "slide":  65,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  66,

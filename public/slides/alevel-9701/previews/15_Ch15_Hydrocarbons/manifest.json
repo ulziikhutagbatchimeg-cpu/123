@@ -1,4 +1,4 @@
-﻿{
+{
     "deck":  "15_Ch15_Hydrocarbons",
     "slides":  [
                    {
@@ -19,7 +19,8 @@
                    },
                    {
                        "slide":  5,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  6,
@@ -39,7 +40,8 @@
                    },
                    {
                        "slide":  10,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  11,
@@ -75,7 +77,8 @@
                    },
                    {
                        "slide":  19,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  20,
@@ -87,7 +90,8 @@
                    },
                    {
                        "slide":  22,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  23,
@@ -99,7 +103,8 @@
                    },
                    {
                        "slide":  25,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  26,
@@ -123,7 +128,8 @@
                    },
                    {
                        "slide":  31,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  32,
@@ -131,7 +137,8 @@
                    },
                    {
                        "slide":  33,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  34,
@@ -151,11 +158,13 @@
                    },
                    {
                        "slide":  38,
-                       "steps":  7
+                       "steps":  7,
+                       "ask":  true
                    },
                    {
                        "slide":  39,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  40,
@@ -163,19 +172,23 @@
                    },
                    {
                        "slide":  41,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  42,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  43,
-                       "steps":  3
+                       "steps":  3,
+                       "ask":  true
                    },
                    {
                        "slide":  44,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  45,
@@ -215,11 +228,13 @@
                    },
                    {
                        "slide":  54,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  55,
-                       "steps":  5
+                       "steps":  5,
+                       "ask":  true
                    },
                    {
                        "slide":  56,
@@ -235,19 +250,23 @@
                    },
                    {
                        "slide":  59,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  60,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  61,
-                       "steps":  4
+                       "steps":  4,
+                       "ask":  true
                    },
                    {
                        "slide":  62,
-                       "steps":  6
+                       "steps":  6,
+                       "ask":  true
                    },
                    {
                        "slide":  63,
