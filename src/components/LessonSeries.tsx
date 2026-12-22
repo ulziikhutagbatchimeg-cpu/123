@@ -174,7 +174,8 @@ export const LessonSeries: React.FC<{
   // The lesson's aim and objectives (data/lessonGoals), where written: the student's rating before the lesson, and the
   // answers of the last exit ticket handed in, for its result by objective
   const goals = LESSON_GOALS[currentId];
-  const [goalsBefore, rateBefore] = useGoalsBefore(currentId);
+  const lessonLabel = lessons[active] ? lessonCode(chapterId, lessons[active].number) : currentId;
+  const [goalsBefore, rateBefore] = useGoalsBefore(currentId, { mn: lessonLabel, en: lessonLabel });
   const [exitPicked, setExitPicked] = useState<Picked | null>(() => readExitPicked(currentId));
   useEffect(() => {
     const read = () => setExitPicked(readExitPicked(currentId));
@@ -547,6 +548,7 @@ export const LessonSeries: React.FC<{
               storageKey={predictionKey(lesson.id)}
               gated={!free}
               onWrittenChange={setPredictionDone}
+              label={{ en: lessonCode(chapterId, lesson.number), mn: lessonCode(chapterId, lesson.number) }}
             />
           )}
           {/* A small quick check after the theory: the next steps open once every question is answered */}

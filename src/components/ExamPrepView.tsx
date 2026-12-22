@@ -743,7 +743,12 @@ export const ExamPrepView: React.FC = () => {
                 {/* Structured theory / practical: the answer box (written answer and whiteboard), then Submit */}
                 {q.type !== 'mcq' && (
                   <div className="space-y-3">
-                    <AnswerPad questionId={q.id} mn={mode === 'mn'} />
+                    <AnswerPad
+                      questionId={q.id}
+                      mn={mode === 'mn'}
+                      label={{ mn: `Шалгалтын бэлтгэл · ${q.titleMn}`, en: `Exam prep · ${q.titleEn}` }}
+                      question={{ mn: q.questionTextMn, en: q.questionTextEn }}
+                    />
                     {!isSubmitted(q.id) && (
                       <div className="flex flex-wrap items-center gap-3">
                         <button

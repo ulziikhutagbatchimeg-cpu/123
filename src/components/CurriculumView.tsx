@@ -1959,7 +1959,12 @@ export const CurriculumView: React.FC = () => {
                   {/* Structured questions: the learner writes an answer and submits it; only then does the mark scheme open */}
                   {q.type !== 'mcq' && (
                     <div className="pt-2 space-y-3">
-                      <AnswerPad questionId={q.id} mn={mode === 'mn'} />
+                      <AnswerPad
+                        questionId={q.id}
+                        mn={mode === 'mn'}
+                        label={{ mn: `Сэдвийн асуулт · ${q.titleMn}`, en: `Topic question · ${q.titleEn}` }}
+                        question={{ mn: q.questionTextMn, en: q.questionTextEn }}
+                      />
                       {!isSubmitted(q.id) && (
                         <button
                           type="button"

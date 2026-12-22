@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { keepValue, KEPT_RESTORED } from './accountCopy';
+import { logWork } from './workLog';
 import type { LearningObjective, Topic } from '../types/chemistry';
 import { KEY_TERMS } from '../data/alevelKeyTerms';
 
@@ -55,19 +56,23 @@ export const readSelfCheck = (): SelfCheckState => {
 
 const changed = () => window.dispatchEvent(new Event(SELF_CHECK_EVENT));
 
+// Each rating is also kept with its time (lib/workLog), so the teacher sees how a rating changed, not only the newest
 export const rateObjective = (id: string, can: boolean) => {
   const lo = readJson<Ratings>(LO_KEY, {});
   keepValue(LO_KEY, JSON.stringify({ ...lo, [id]: can }));
+  logWork({ kind: 'rating', label: { mn: 'Сурах зорилтын өөрийн үнэлгээ', en: 'Objective self-check' }, detail: { ratings: [{ code: id, can }] } });
   changed();
 };
 
 export const rateKeyWord = (topicId: string, termId: string, can: boolean) => {
   const kw = readSelfCheck().kw;
   keepValue(KW_KEY, JSON.stringify({ ...kw, [topicId]: { ...(kw[topicId] ?? {}), [termId]: can } }));
+  logWork({ kind: 'rating', label: { mn: 'Түлхүүр үгийн өөрийн үнэлгээ', en: 'Key word self-check' }, detail: { ratings: [{ code: termId, can }] } });
   changed();
 };
 
 export const rateKeyTerm = (chapterId: string, term: string, can: boolean) => {
+  logWork({ kind: 'rating', label: { mn: 'Нэр томьёоны өөрийн үнэлгээ', en: 'Key term self-check' }, detail: { ratings: [{ code: term, can }] } });
   const kt = readSelfCheck().kt;
   const next = { ...kt, [chapterId]: { ...(kt[chapterId] ?? {}), [term]: can } };
   keepValue(KT_KEY, JSON.stringify(next));

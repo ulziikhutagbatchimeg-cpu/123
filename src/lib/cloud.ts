@@ -17,6 +17,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { auth, db, googleProvider, storage, TEACHER_EMAIL } from './firebase';
 import type { StudentReport } from '../data/progressReport';
 import type { ResultItem, ResultSummaries, StoredResult } from './resultSync';
+import { toWorkEntry, type WorkEntry } from './workEntry';
 import { DEFAULT_PROGRAMME_CHAPTERS, type ProgrammeChapters } from './programmeChapters';
 import { parseActivityDetail, parseActivityNote, type ActivityDetail, type ActivityNote } from './quarterActivity';
 
@@ -99,6 +100,48 @@ export const listKeptValues = async (uid: string): Promise<{ id: string; value: 
 export const saveKeptValue = (uid: string, id: string, value: string, savedAt: number) => {
   if (!db) return Promise.resolve();
   return setDoc(doc(db, STUDENTS, uid, ANSWERS, id), { value, savedAt: new Date(savedAt).toISOString() });
+};
+
+// The student's work as it was handed in, one document each, with its time (lib/workLog). The rules let the student create
+// each one and write it again unchanged, and the teacher read it; nobody changes or removes one.
+const WORK = 'work';
+export const saveWorkEntry = (
+  uid: string,
+  id: string,
+  data: { kind: string; course: string; savedAt: number; label: { mn: string; en: string }; detail: string }
+) => {
+  if (!db) return Promise.reject(new Error('Firebase is not configured'));
+  return setDoc(doc(db, STUDENTS, uid, WORK, id), data);
+};
+
+// One student's work, newest first, kept up to date while the teacher looks; max caps how many are read
+export const subscribeStudentWork = (
+  uid: string,
+  max: number,
+  onChange: (items: WorkEntry[]) => void,
+  onError: (error: Error) => void
+): (() => void) => {
+  if (!db) {
+    onError(new Error('Firebase is not configured'));
+    return () => {};
+  }
+  const firestore = db;
+  let stop = onSnapshot(
+    query(collection(firestore, STUDENTS, uid, WORK), orderBy('savedAt', 'desc'), limit(max)),
+    snap => onChange(snap.docs.map(d => toWorkEntry(d.id, d.data()))),
+    error => {
+      if ((error as { code?: string }).code !== 'failed-precondition') {
+        onError(error);
+        return;
+      }
+      stop = onSnapshot(
+        collection(firestore, STUDENTS, uid, WORK),
+        snap => onChange(snap.docs.map(d => toWorkEntry(d.id, d.data())).sort((a, b) => b.savedAt - a.savedAt).slice(0, max)),
+        e => onError(e)
+      );
+    }
+  );
+  return () => stop();
 };
 
 // Slide decks live in Firebase Storage under slides/. storage.rules lets only the teacher account read or write them.

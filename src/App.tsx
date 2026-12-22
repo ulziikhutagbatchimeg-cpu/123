@@ -23,6 +23,7 @@ import { HubView } from './components/HubView';
 import { Encourager } from './components/Encourager';
 import { FlaskConical } from 'lucide-react';
 import { useResultSync } from './lib/resultSync';
+import { useWorkSync } from './lib/workLog';
 import { isTeacher, requestEnrollment, signOutUser, useAuthUser, useEnrollment } from './lib/cloud';
 import { useTeacherOnScreen } from './lib/viewAs';
 import { EnrollmentGate } from './components/EnrollmentGate';
@@ -39,6 +40,8 @@ const AppContent: React.FC = () => {
   const { activeTab, setActiveTab, programme, courseChoice } = useApp();
   // Keeps the signed-in student's results in the teacher's copy, whichever tab is open
   useResultSync();
+  // Keeps each piece of the student's work as it was handed in, with its time, on the account for the teacher
+  useWorkSync();
   // The lessons open once the student has rated the self-rating for the course; the teacher's account always sees them
   const { user, ready } = useAuthUser();
   // A signed-in student's rating is brought into line with the account, so it is not asked again on another device

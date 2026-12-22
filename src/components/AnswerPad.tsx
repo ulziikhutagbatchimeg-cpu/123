@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Eraser, Maximize2, Minimize2, PenLine, Pencil, Trash2 } from 'lucide-react';
 import { useKeptValue } from '../lib/accountCopy';
+import { logText } from '../lib/workLog';
+import type { Bi } from '../data/statesLessons';
 
 const COLOURS = ['#0f172a', '#dc2626', '#2563eb'] as const;
 const BOARD_W = 800;
@@ -23,9 +25,17 @@ const writeStore = (key: string, value: string) => {
   }
 };
 
-// A written answer and a whiteboard for one structured question
-export const AnswerPad: React.FC<{ questionId: string; mn: boolean }> = ({ questionId, mn }) => {
+// A written answer and a whiteboard for one structured question. label names the question and question is its text, both
+// for the teacher, beside each answer the student wrote.
+export const AnswerPad: React.FC<{ questionId: string; mn: boolean; label?: Bi; question?: Bi }> = ({ questionId, mn, label, question }) => {
   const textKey = `chem_answer_${questionId}`;
+  // Each new answer is kept with its time as the student leaves the box: a later change leaves it for the teacher
+  const keep = (value: string) =>
+    logText(textKey, value, 1, {
+      kind: 'written',
+      label: label ?? { mn: questionId, en: questionId },
+      q: question ?? label ?? { mn: questionId, en: questionId }
+    });
   const boardKey = `chem_board_${questionId}`;
 
   const [text, setText] = useState<string>(() => readStore(textKey));
@@ -125,6 +135,7 @@ export const AnswerPad: React.FC<{ questionId: string; mn: boolean }> = ({ quest
         <textarea
           value={text}
           onChange={e => setText(e.target.value)}
+          onBlur={e => keep(e.target.value)}
           rows={4}
           placeholder={mn ? 'Хариултаа энд бичнэ үү' : 'Write your answer here'}
           className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-sm text-slate-900 dark:text-slate-100 resize-y focus:outline-none focus:ring-2 focus:ring-violet-500"

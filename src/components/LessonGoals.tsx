@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Flag, ListChecks, Target } from 'lucide-react';
 import { useKeptAnswers } from '../lib/keptAnswers';
 import { rateObjective, useSelfCheck, type SelfCheckState } from '../lib/selfCheck';
-import type { LessonStep, QuizItem } from '../data/statesLessons';
-import type { LessonGoals, LessonObjective } from '../data/lessonGoals';
+import type { Bi, LessonStep, QuizItem } from '../data/statesLessons';
+import { LESSON_GOALS, type LessonGoals, type LessonObjective } from '../data/lessonGoals';
+import { logWork } from '../lib/workLog';
 
 // The lesson's aim, objectives and success criteria (data/lessonGoals), laid out for a student who leads their own learning:
 //  - Plan: the card at the top of the lesson. The student reads why the lesson matters, then each objective with its success
@@ -35,11 +36,21 @@ export const readExitPicked = (lessonId: string): Picked | null => {
   }
 };
 
-// The rating the student gave each objective before the lesson, kept on this device and on the account
-export const useGoalsBefore = (lessonId: string): [Record<number, boolean>, (index: number, can: boolean) => void] => {
+// The rating the student gave each objective before the lesson, kept on this device and on the account; each rating is also
+// kept with its time (lib/workLog), beside the objective it rates, for the teacher. label names the lesson.
+export const useGoalsBefore = (lessonId: string, label?: Bi): [Record<number, boolean>, (index: number, can: boolean) => void] => {
   const [before, setBefore] = useState<Record<number, boolean>>({});
   useKeptAnswers(`goals_before_${lessonId}`, { before }, saved => setBefore(saved.before ?? {}));
-  return [before, (index, can) => setBefore(b => ({ ...b, [index]: can }))];
+  const rate = (index: number, can: boolean) => {
+    setBefore(b => ({ ...b, [index]: can }));
+    const what = label ?? { mn: lessonId, en: lessonId };
+    logWork({
+      kind: 'rating',
+      label: { mn: `${what.mn} · Зорилт (хичээлийн эхэнд)`, en: `${what.en} · Objectives (at the start)` },
+      detail: { ratings: [{ code: `${goalTag(index, true)}`, text: LESSON_GOALS[lessonId]?.objectives[index]?.can, can }] }
+    });
+  };
+  return [before, rate];
 };
 
 // The questions of the objective right on the last exit ticket; null when the ticket has not been handed in or has none

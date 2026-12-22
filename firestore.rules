@@ -133,6 +133,30 @@ service cloud.firestore {
 
         allow delete: if false;
       }
+
+      // The student's work as it was handed in, with its time (src/lib/workLog.ts): each exit ticket's picked answers, each
+      // practice answer, each prediction and written answer, each self-rating. The student creates each one; the teacher
+      // reads them. It may be written again only unchanged, and is never removed, so earlier work always stays.
+      match /work/{workId} {
+        allow read: if request.auth != null
+          && (request.auth.uid == studentId || isTeacher());
+
+        allow create: if request.auth != null
+          && request.auth.uid == studentId
+          && request.resource.data.keys().hasOnly(['kind', 'course', 'savedAt', 'label', 'detail'])
+          && request.resource.data.kind in ['exit', 'practice', 'prediction', 'written', 'rating']
+          && request.resource.data.course in ['igcse', 'as', 'a']
+          && request.resource.data.savedAt is number
+          && request.resource.data.label is map
+          && request.resource.data.detail is string
+          && request.resource.data.detail.size() <= 60000;
+
+        allow update: if request.auth != null
+          && request.auth.uid == studentId
+          && request.resource.data == resource.data;
+
+        allow delete: if false;
+      }
     }
 
     // Enrollment requests: a student asks to join one programme, and the teacher approves or rejects it.

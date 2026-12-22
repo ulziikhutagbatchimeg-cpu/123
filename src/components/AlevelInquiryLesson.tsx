@@ -476,6 +476,7 @@ export const AlevelInquiryLesson: React.FC<{
           storageKey={`chem_prediction_alevel_${chapterId}`}
           gated={!free}
           onWrittenChange={setPredictionDone}
+          label={{ en: `Ch${chapterNumber} / L1`, mn: `Ch${chapterNumber} / L1` }}
         />
       </Step>
 
@@ -531,7 +532,7 @@ export const AlevelInquiryLesson: React.FC<{
       <Step index={3} active={step} mn={mn} slides={stepParts[3]}>
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Шалгалтын хэв маягийн асуулт' : 'Exam-style question'}</div>
-          <StructuredQuestion key={chapterId} item={plan.structured} mn={mn} />
+          <StructuredQuestion key={chapterId} item={plan.structured} mn={mn} label={{ en: `Ch${chapterNumber} / L1`, mn: `Ch${chapterNumber} / L1` }} />
         </div>
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Бие даан ажиллах дасгал (хүндрэлийн түвшингээр)' : 'Independent practice (by difficulty)'}</div>

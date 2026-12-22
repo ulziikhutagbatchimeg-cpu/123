@@ -15,10 +15,12 @@ import {
   saveResultFeedback,
   subscribeStudentResults,
   subscribeStudentSummaries,
+  subscribeStudentWork,
   useProgrammeChapters,
   type Enrollment,
   type StudentSummary
 } from '../lib/cloud';
+import type { WorkEntry, WorkKind, WorkQuestion } from '../lib/workEntry';
 import { programmeKey, withProgramme, type ProgrammeChapters } from '../lib/programmeChapters';
 import { dayKey, type CourseSummary, type DayTally, type Mark, type StoredResult } from '../lib/resultSync';
 import { buildChecklist, type Checklist } from '../lib/chapterChecklist';
@@ -37,7 +39,16 @@ import { checklistPlan, type ChecklistPlan } from '../lib/igcseSchedule';
 type Period = 'today' | 'week' | 'month' | 'all';
 type SortKey = 'active' | 'name' | 'class' | 'score';
 type View = 'timeline' | 'days' | 'chapters' | 'reflect';
-type KindFilter = 'all' | StoredResult['kind'];
+// 'work': what the student handed in, wrote and rated, as it was at that moment (lib/workLog)
+type KindFilter = 'all' | StoredResult['kind'] | 'work';
+
+const WORK_LABEL: Record<WorkKind, { mn: string; en: string; tone: string }> = {
+  exit: { mn: 'Гарах билетийн хариулт', en: 'Exit-ticket answers', tone: 'bg-sky-50 text-sky-800 border-sky-300' },
+  practice: { mn: 'Дасгалын хариулт', en: 'Practice answer', tone: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+  prediction: { mn: 'Таамаглал', en: 'Prediction', tone: 'bg-amber-50 text-amber-800 border-amber-300' },
+  written: { mn: 'Бичсэн хариулт', en: 'Written answer', tone: 'bg-violet-50 text-violet-800 border-violet-300' },
+  rating: { mn: 'Өөрийн үнэлгээ', en: 'Self-rating', tone: 'bg-rose-50 text-rose-800 border-rose-300' }
+};
 
 const PERIODS: { id: Period; mn: string; en: string; days: number | null }[] = [
   { id: 'today', mn: 'Өнөөдөр', en: 'Today', days: 1 },
@@ -209,6 +220,7 @@ export interface LogSource {
   saveFeedback: typeof saveResultFeedback;
   loadResults?: typeof loadRecentResults; // one student's newest results, read once (for a summary sent by an older version)
   saveActivity?: typeof saveQuarterActivity; // the quarter's activity marks onto the enrollments
+  subscribeWork?: typeof subscribeStudentWork; // one student's work as it was handed in, with its time
 }
 const CLOUD: LogSource = {
   subscribeSummaries: subscribeStudentSummaries,
@@ -216,7 +228,8 @@ const CLOUD: LogSource = {
   subscribeResults: subscribeStudentResults,
   saveFeedback: saveResultFeedback,
   loadResults: loadRecentResults,
-  saveActivity: saveQuarterActivity
+  saveActivity: saveQuarterActivity,
+  subscribeWork: subscribeStudentWork
 };
 
 // A summary sent by a version of the site older than the student record has neither the time of the last work nor the
@@ -943,6 +956,27 @@ const StudentRecord: React.FC<{ row: Row; mn: boolean; from: string; onClose: ()
     );
   }, [row.uid, max, courseChoice, source]);
 
+  // What the student handed in, wrote and rated, each as it was then, live, newest first. Nothing in it is ever changed or
+  // removed, so an earlier attempt stays beside the newer one.
+  const [work, setWork] = useState<WorkEntry[]>([]);
+  const [workCount, setWorkCount] = useState(0);
+  const [workError, setWorkError] = useState<string | null>(null);
+  useEffect(() => {
+    setWork([]);
+    setWorkCount(0);
+    setWorkError(null);
+    if (!source.subscribeWork) return;
+    return source.subscribeWork(
+      row.uid,
+      max,
+      list => {
+        setWorkCount(list.length);
+        setWork(list.filter(w => w.course === courseChoice));
+      },
+      e => setWorkError(String((e as { code?: string }).code ?? e.message))
+    );
+  }, [row.uid, max, courseChoice, source]);
+
   // The name of every topic of the three programmes, so an answer always shows its topic by name
   const topicName = useMemo(() => {
     const map = new Map<string, string>();
@@ -963,17 +997,18 @@ const StudentRecord: React.FC<{ row: Row; mn: boolean; from: string; onClose: ()
   const sum = row.sum;
   const t = row.totals;
 
-  // The results grouped by day, newest day first, within the kind picked
+  // The results and the work grouped by day, newest day first, within the kind picked
   const byDay = useMemo(() => {
-    const groups = new Map<string, StoredResult[]>();
-    (results ?? [])
-      .filter(r => kind === 'all' || r.kind === kind)
-      .forEach(r => {
-        const key = dayKey(r.takenAt);
-        groups.set(key, [...(groups.get(key) ?? []), r]);
-      });
+    const groups = new Map<string, { results: StoredResult[]; work: WorkEntry[] }>();
+    const groupOf = (key: string) => {
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = { results: [], work: [] }));
+      return g;
+    };
+    if (kind !== 'work') (results ?? []).filter(r => kind === 'all' || r.kind === kind).forEach(r => groupOf(dayKey(r.takenAt)).results.push(r));
+    if (kind === 'all' || kind === 'work') work.forEach(w => groupOf(dayKey(w.savedAt)).work.push(w));
     return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [results, kind]);
+  }, [results, work, kind]);
 
   const labelOf = (r: StoredResult): string => {
     const raw = r.label as unknown;
@@ -1219,7 +1254,7 @@ const StudentRecord: React.FC<{ row: Row; mn: boolean; from: string; onClose: ()
       {view === 'timeline' && (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-1.5">
-            {(['all', 'exit', 'test', 'practice', 'question', 'game'] as KindFilter[]).map(k => (
+            {(['all', 'work', 'exit', 'test', 'practice', 'question', 'game'] as KindFilter[]).map(k => (
               <button
                 key={k}
                 type="button"
@@ -1227,38 +1262,62 @@ const StudentRecord: React.FC<{ row: Row; mn: boolean; from: string; onClose: ()
                 aria-pressed={kind === k}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${kind === k ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-slate-700 border-slate-300'}`}
               >
-                {k === 'all' ? (mn ? 'Бүгд' : 'All') : mn ? KIND_LABEL[k].mn : KIND_LABEL[k].en}
+                {k === 'all'
+                  ? mn ? 'Бүгд' : 'All'
+                  : k === 'work'
+                    ? mn ? `Хариулт, бичсэн, үнэлгээ (${work.length})` : `Answers, writing, ratings (${work.length})`
+                    : mn ? KIND_LABEL[k].mn : KIND_LABEL[k].en}
               </button>
             ))}
           </div>
+          <p className="text-[11px] text-slate-500">
+            {mn
+              ? 'Сурагчийн өгсөн хариулт, бичсэн зүйл, өөрийн үнэлгээ бүр тухайн үеийнхээрээ, цагтайгаа хадгалагдана. Дахин хийхэд өмнөх нь устахгүй, шинэ нь дээр нь нэмэгдэнэ.'
+              : 'Each answer, piece of writing and self-rating is kept as it was, with its time. Doing it again adds the new one; the earlier one stays.'}
+          </p>
           {error && (
             <p className="text-xs font-bold text-rose-700">
               {mn ? 'Дүнг уншиж чадсангүй: ' : 'Could not read the results: '}
               <span className="font-mono">{error}</span>
             </p>
           )}
+          {workError && (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+              {mn
+                ? 'Сурагчийн хариулт, бичсэн зүйлийн бүртгэлийг уншиж чадсангүй. Firebase-ийн Firestore-ийн дүрэм (firestore.rules) шинэчлэгдээгүй байж магадгүй: '
+                : 'Could not read the record of answers and writing. The Firestore rules (firestore.rules) may not be published yet: '}
+              <span className="font-mono">{workError}</span>
+            </p>
+          )}
           {results === null && !error && <p className="text-xs text-slate-500">{mn ? 'Ачаалж байна…' : 'Loading…'}</p>}
           {results !== null && byDay.length === 0 && (
             <p className="text-xs text-slate-500">{mn ? 'Энэ хөтөлбөрт бүртгэгдсэн дүн алга.' : 'No results recorded in this programme.'}</p>
           )}
-          {byDay.map(([day, list]) => (
-            <div key={day} className="rounded-xl border border-slate-200">
-              <div className="px-3 py-2 bg-slate-100 rounded-t-xl flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-xs font-black text-slate-900">{dayTitle(day)}</span>
-                <span className="text-[11px] text-slate-600">{dayLine(sum?.daily?.[day])}</span>
+          {byDay.map(([day, group]) => {
+            // The day's results and work in one list, newest first
+            const lines: { at: number; key: string; node: React.ReactNode }[] = [
+              ...linesOf(group.results).map(line =>
+                line.type === 'result'
+                  ? { at: line.at, key: line.result.id, node: <ResultLine key={line.result.id} uid={row.uid} result={line.result} label={labelOf(line.result)} mn={mn} /> }
+                  : {
+                      at: line.at,
+                      key: line.items[0].id,
+                      node: <QuestionLine key={line.items[0].id} items={line.items} topic={topicName.get(line.topicId) ?? line.topicId} mn={mn} />
+                    }
+              ),
+              ...group.work.map(w => ({ at: w.savedAt, key: w.id, node: <WorkLine key={w.id} entry={w} mn={mn} /> }))
+            ].sort((a, b) => b.at - a.at);
+            return (
+              <div key={day} className="rounded-xl border border-slate-200">
+                <div className="px-3 py-2 bg-slate-100 rounded-t-xl flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-xs font-black text-slate-900">{dayTitle(day)}</span>
+                  <span className="text-[11px] text-slate-600">{dayLine(sum?.daily?.[day])}</span>
+                </div>
+                <ul className="divide-y divide-slate-100">{lines.map(l => l.node)}</ul>
               </div>
-              <ul className="divide-y divide-slate-100">
-                {linesOf(list).map(line =>
-                  line.type === 'result' ? (
-                    <ResultLine key={line.result.id} uid={row.uid} result={line.result} label={labelOf(line.result)} mn={mn} />
-                  ) : (
-                    <QuestionLine key={line.items[0].id} items={line.items} topic={topicName.get(line.topicId) ?? line.topicId} mn={mn} />
-                  )
-                )}
-              </ul>
-            </div>
-          ))}
-          {results !== null && results.length >= max && (
+            );
+          })}
+          {((results !== null && results.length >= max) || workCount >= max) && (
             <button type="button" onClick={() => setMax(m => m + PAGE)} className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
               {mn ? 'Өмнөх дүнг цааш харуулах' : 'Show older results'}
             </button>
@@ -1407,6 +1466,77 @@ const ResultLine: React.FC<{ uid: string; result: StoredResult; label: string; m
               {mn ? 'Болих' : 'Cancel'}
             </button>
           </div>
+        </div>
+      )}
+    </li>
+  );
+};
+
+// One piece of the student's work as it was handed in: the time, what it was, and what the student picked, wrote or rated.
+// An exit ticket's answers open on a click; a practice answer, a text and ratings show at once.
+const WorkLine: React.FC<{ entry: WorkEntry; mn: boolean }> = ({ entry, mn }) => {
+  const [open, setOpen] = useState(false);
+  const k = WORK_LABEL[entry.kind] ?? WORK_LABEL.written;
+  const tx = (b: { mn: string; en: string } | null | undefined) => (b ? (mn ? b.mn || b.en : b.en || b.mn) : '');
+  const d = entry.detail;
+  const items = d.items ?? [];
+  const right = items.filter(i => i.right).length;
+  const choices = items.filter(i => i.written === undefined).length;
+  const folds = entry.kind === 'exit' && items.length > 0;
+
+  const itemLine = (it: WorkQuestion, n: number) => (
+    <li key={n} className="text-[11px] text-slate-700 leading-relaxed">
+      <span className="font-semibold">{items.length > 1 ? `${n + 1}. ` : ''}{tx(it.q)}</span>
+      {it.written !== undefined ? (
+        <p className="mt-0.5 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-slate-800">{it.written}</p>
+      ) : (
+        <>
+          {' → '}
+          <span className={`font-bold ${it.right ? 'text-emerald-700' : 'text-rose-700'}`}>
+            {it.picked ? tx(it.picked) : mn ? 'хариулаагүй' : 'not answered'} {it.right ? '✓' : '✗'}
+          </span>
+          {!it.right && it.answer && (
+            <span className="text-slate-500">
+              {' '}
+              ({mn ? 'зөв нь' : 'right'}: {tx(it.answer)})
+            </span>
+          )}
+        </>
+      )}
+    </li>
+  );
+
+  return (
+    <li className="px-3 py-2 space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[11px] text-slate-500 w-10">{clock(entry.savedAt)}</span>
+        <span className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${k.tone}`}>{mn ? k.mn : k.en}</span>
+        <span className="text-xs text-slate-800 flex-1 min-w-[8rem]">{tx(entry.label) || '—'}</span>
+        {d.percent !== undefined && <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${scoreTone(d.percent)}`}>{pct(d.percent)}</span>}
+        {folds && (
+          <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} className="text-[11px] font-bold text-violet-700 hover:underline">
+            {open
+              ? mn ? 'Хариултыг хураах' : 'Hide the answers'
+              : mn ? `Хариулт харах (${right}/${choices} зөв)` : `Show the answers (${right}/${choices} right)`}
+          </button>
+        )}
+      </div>
+      {d.text !== undefined && (
+        <p className="sm:ml-12 whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-800">{d.text}</p>
+      )}
+      {items.length > 0 && (!folds || open) && <ul className="sm:ml-12 space-y-1">{items.map(itemLine)}</ul>}
+      {d.ratings && d.ratings.length > 0 && (
+        <div className="sm:ml-12 flex flex-wrap gap-1">
+          {d.ratings.map(r => (
+            <span
+              key={r.code}
+              title={r.text ? tx(r.text) : undefined}
+              className={`rounded border px-1.5 py-0.5 text-[10px] font-bold ${r.can ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-800'}`}
+            >
+              {r.code}
+              {r.text ? ` ${tx(r.text).slice(0, 60)}${tx(r.text).length > 60 ? '…' : ''}` : ''}: {r.can ? (mn ? '✓ Чадна' : '✓ I can') : mn ? 'Хараахан' : 'Not yet'}
+            </span>
+          ))}
         </div>
       )}
     </li>

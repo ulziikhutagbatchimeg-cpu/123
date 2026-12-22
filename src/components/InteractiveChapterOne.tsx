@@ -35,6 +35,7 @@ import { ParticleModelLab } from './ParticleModelLab';
 import type { LabNext } from './LabFrame';
 import { cambridgeGrade } from '../lib/grade';
 import { recordActivity } from '../lib/activity';
+import { logText, logWork } from '../lib/workLog';
 import { useStudyTime } from '../lib/studyTime';
 import { encourage } from '../lib/encourage';
 import { useApp } from '../context/AppContext';
@@ -160,7 +161,8 @@ export const PredictionBox: React.FC<{
   storageKey?: string; // where the prediction is kept, so it stays when the student moves on and comes back
   gated?: boolean; // the next steps wait for the prediction: a line under the box says so until it is written
   onWrittenChange?: (written: boolean) => void;
-}> = ({ mn, storageKey, gated = false, onWrittenChange }) => {
+  label?: Bi; // the lesson, as the teacher reads it beside the prediction
+}> = ({ mn, storageKey, gated = false, onWrittenChange, label }) => {
   const [text, setText] = useState(() => {
     if (!storageKey) return '';
     try {
@@ -183,6 +185,15 @@ export const PredictionBox: React.FC<{
       <textarea
         value={text}
         onChange={e => change(e.target.value)}
+        // Each new prediction is kept with its time as the student leaves the box: a later change leaves it for the teacher
+        onBlur={e =>
+          logText(storageKey ?? 'prediction', e.target.value, PREDICTION_MIN, {
+            kind: 'prediction',
+            label: label
+              ? { mn: `${label.mn} · Таамаглал`, en: `${label.en} · Prediction` }
+              : { mn: 'Таамаглал', en: 'Prediction' }
+          })
+        }
         rows={3}
         placeholder={mn ? 'Би бодож байгаагаар ... учир нь ...' : 'I predict that ... because ...'}
         className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2.5 text-slate-700 dark:text-slate-200"
@@ -200,9 +211,18 @@ export const PredictionBox: React.FC<{
 };
 
 // Step 4: an exam-style structured answer; the mark points are shown only when the student asks for them
-export const StructuredQuestion: React.FC<{ item: StructuredItem; mn: boolean }> = ({ item, mn }) => {
+export const StructuredQuestion: React.FC<{ item: StructuredItem; mn: boolean; label?: Bi }> = ({ item, mn, label }) => {
   const [answer, setAnswer] = useState('');
   const [shown, setShown] = useState(false);
+  // The answer as the student leaves the box, kept with its time for the teacher
+  const keep = (text: string) =>
+    logText(`structured#${item.prompt.en.slice(0, 60)}`, text, 1, {
+      kind: 'written',
+      label: label
+        ? { mn: `${label.mn} · Бүтэцтэй асуулт`, en: `${label.en} · Structured question` }
+        : { mn: 'Бүтэцтэй асуулт', en: 'Structured question' },
+      q: item.prompt
+    });
   return (
     <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2.5">
       <div className="text-sm font-bold text-slate-900 dark:text-white">
@@ -211,11 +231,19 @@ export const StructuredQuestion: React.FC<{ item: StructuredItem; mn: boolean }>
       <textarea
         value={answer}
         onChange={e => setAnswer(e.target.value)}
+        onBlur={e => keep(e.target.value)}
         rows={3}
         placeholder={mn ? 'Өөрийн хариултаа энд бичнэ үү' : 'Write your answer here'}
         className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2.5 text-slate-700 dark:text-slate-200"
       />
-      <button onClick={() => setShown(s => !s)} className="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline">
+      <button
+        onClick={() => {
+          // What was written before the mark points were opened is kept first
+          if (!shown) keep(answer);
+          setShown(s => !s);
+        }}
+        className="text-xs font-bold text-violet-700 dark:text-violet-300 hover:underline"
+      >
         {shown ? (mn ? 'Оноо авах зүйлсийг нуух' : 'Hide the mark points') : mn ? 'Оноо авах зүйлсийг харах' : 'Show the mark points'}
       </button>
       {shown && (
@@ -235,6 +263,10 @@ export const StructuredQuestion: React.FC<{ item: StructuredItem; mn: boolean }>
 // one after another (easy, then medium, then hard). Once every task is done, doneKey is marked done (lib/lessonGate), which
 // opens the lesson's next step. about says which step and slides the set is about; glossary gives each task its key words.
 const WRITE_MIN = 10;
+const LEVEL_NAMES: Record<'mn' | 'en', Record<PracticeItem['level'], string>> = {
+  mn: { easy: 'Хөнгөн', medium: 'Дунд', hard: 'Хүнд' },
+  en: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
+};
 export const PracticeSet: React.FC<{
   items: PracticeItem[];
   mn: boolean;
@@ -259,9 +291,12 @@ export const PracticeSet: React.FC<{
   });
   // Only the levels this set has, in order
   const LEVELS = (['easy', 'medium', 'hard'] as PracticeItem['level'][]).filter(l => items.some(item => item.level === l));
-  const names: Record<PracticeItem['level'], string> = mn
-    ? { easy: 'Хөнгөн', medium: 'Дунд', hard: 'Хүнд' }
-    : { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  const names: Record<PracticeItem['level'], string> = mn ? LEVEL_NAMES.mn : LEVEL_NAMES.en;
+  // What a level's work is, in both languages, as the teacher reads it
+  const levelLabel = (l: PracticeItem['level']): Bi => ({
+    mn: `${label.mn} · ${LEVEL_NAMES.mn[l]} дасгал`,
+    en: `${label.en} · ${LEVEL_NAMES.en[l]} practice`
+  });
 
   // A level is saved once, when every multiple-choice item of it is answered. Hard items have a model answer only, so they are not scored.
   const saved = useRef(new Set<PracticeItem['level']>());
@@ -276,10 +311,11 @@ export const PracticeSet: React.FC<{
         kind: 'practice',
         course: courseChoice,
         percent: Math.round((right / choices.length) * 100),
-        label: { en: `${label.en} · ${names[l]} practice`, mn: `${label.mn} · ${names[l]} дасгал` }
+        label: levelLabel(l)
       });
     }
-  }, [picked, items, courseChoice, label, names]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, items, courseChoice, label]);
 
   // A task is done once its choice is made, or its own answer is written (a hard task)
   const itemDone = (item: PracticeItem, i: number) =>
@@ -391,7 +427,16 @@ export const PracticeSet: React.FC<{
                     <button
                       key={j}
                       disabled={answered}
-                      onClick={() => setPicked(prev => ({ ...prev, [i]: j }))}
+                      onClick={() => {
+                        setPicked(prev => ({ ...prev, [i]: j }));
+                        // The choice is kept with its time, so doing the level again leaves it for the teacher
+                        logWork({
+                          kind: 'practice',
+                          course: courseChoice,
+                          label: levelLabel(item.level),
+                          detail: { items: [{ q: item.prompt, picked: opt, answer: item.options?.[item.answer ?? -1], right: j === item.answer }] }
+                        });
+                      }}
                       className={`text-left px-3 py-2 rounded-xl border text-xs transition-colors ${
                         isRight
                           ? 'bg-emerald-600 text-white border-emerald-600'
@@ -411,6 +456,15 @@ export const PracticeSet: React.FC<{
                 <textarea
                   value={written[i] ?? ''}
                   onChange={e => setWritten(prev => ({ ...prev, [i]: e.target.value }))}
+                  // The answer as the student leaves the box, kept with its time
+                  onBlur={e =>
+                    logText(`${storageKey ?? label.en}#${i}`, e.target.value, WRITE_MIN, {
+                      kind: 'practice',
+                      course: courseChoice,
+                      label: levelLabel(item.level),
+                      q: item.prompt
+                    })
+                  }
                   rows={3}
                   placeholder={mn ? 'Өөрийн хариултаа энд бичнэ үү' : 'Write your answer here'}
                   className="w-full text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-2.5 text-slate-700 dark:text-slate-200"
@@ -696,6 +750,20 @@ export const ExitTest: React.FC<{
   const submit = () => {
     setResult(percent);
     onSubmit(percent, picked);
+    // Each answer of this attempt, kept with its time: trying again later leaves this one as it was, for the teacher
+    const what = reflect?.label;
+    logWork({
+      kind: 'exit',
+      course: courseChoice,
+      label: { mn: what ? `${what.mn} · Гарах билет` : 'Гарах билет', en: what ? `${what.en} · Exit ticket` : 'Exit ticket' },
+      detail: {
+        percent,
+        items: items.map((q, i) => {
+          const p = picked[i];
+          return { q: q.question, picked: p === undefined ? null : q.options[p] ?? null, answer: q.options[q.answer], right: p === q.answer };
+        })
+      }
+    });
     // The score is saved with the guess, for the student's reflection and the teacher
     if (reflect) setReflectId(saveReflection({ course: courseChoice, kind: 'exit', label: reflect.label, percent, predicted: band }));
   };
@@ -1353,6 +1421,7 @@ export const InteractiveChapterOne: React.FC<{
           storageKey={predictionKey(lesson.id)}
           gated={!free}
           onWrittenChange={setPredictionDone}
+          label={{ en: `Ch1 / L${lesson.number}`, mn: `Ch1 / L${lesson.number}` }}
         />
       </Block>
 
@@ -1422,7 +1491,7 @@ export const InteractiveChapterOne: React.FC<{
       <Block show={block === 3} no={4} from={BLOCKS[3].from} to={BLOCKS[3].to} title={BLOCKS[3].title} steps={BLOCKS[3].steps.map(i => lesson.steps[i])} mn={mn} slides={stepParts[3]} checkOpen={checkOpen(3)}>
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Шалгалтын хэв маягийн асуулт' : 'Exam-style question'}</div>
-          <StructuredQuestion key={lesson.id} item={plan.structured} mn={mn} />
+          <StructuredQuestion key={lesson.id} item={plan.structured} mn={mn} label={{ en: `Ch1 / L${lesson.number}`, mn: `Ch1 / L${lesson.number}` }} />
         </div>
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Бие даан ажиллах дасгал (хүндрэлийн түвшингээр)' : 'Independent practice (by difficulty)'}</div>
