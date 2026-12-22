@@ -18,7 +18,7 @@ import {
 import type { BonusItem } from './LessonChecklist';
 import { LessonChecklist, LessonTodo } from './LessonChecklist';
 import { ChapterSelfCheck, scrollToUnrated } from './SelfCheckList';
-import { chapterProgress, useSelfCheck } from '../lib/selfCheck';
+import { chapterProgress, selfCheckLabel, useSelfCheck } from '../lib/selfCheck';
 import { ALEVEL_CHAPTERS } from '../data/alevelCurriculum';
 import { CONCEPT_MAPS } from '../data/conceptMaps';
 import { Lock } from 'lucide-react';
@@ -199,8 +199,8 @@ export const LessonSeries: React.FC<{
   const isLastLesson = lessons.length > 0 && active === lessons.length - 1;
   const chapterSelf = chapterProgress(chapterTopics, selfCheck, level);
   const selfCheckDone = chapterSelf.complete;
-  // The lesson's simulations, the rest of the practice and the chapter's self-check are bonus work (lib/lessonGate): they
-  // keep no step closed
+  // The lesson's simulations and the rest of the practice are bonus work (lib/lessonGate): they keep no step closed. The
+  // chapter's last lesson asks for the self-check of the chapter's objectives and key words before its exit ticket.
   const gate: GateItem[] = [
     { id: 'prediction', step: 0, done: predictionDone, label: { mn: 'Таамаглалаа бичих (1-р алхам)', en: 'Write your prediction (step 1)' } },
     ...(quickItems.length > 0
@@ -208,6 +208,20 @@ export const LessonSeries: React.FC<{
       : []),
     ...(practiceItems.length > 0
       ? [{ id: 'practice', step: 3, done: !!doneFlags[practiceDoneKey(currentId)], label: practiceLabel(practiceItems.length, 4) }]
+      : []),
+    ...(isLastLesson && chapterTopics.length > 0
+      ? [
+          {
+            id: 'selfcheck',
+            step: 4,
+            done: selfCheckDone,
+            label: selfCheckLabel(chapterSelf, 5),
+            run: () => {
+              goBlock(4);
+              window.setTimeout(scrollToUnrated, 400);
+            }
+          }
+        ]
       : [])
   ];
   // A step's expected answers show to the student once its work is done (lib/lessonGate), even where every step is open
@@ -232,20 +246,6 @@ export const LessonSeries: React.FC<{
     })),
     ...(practiceItems.length > PRACTICE_MIN
       ? [{ id: 'practice-all', step: 3, done: !!doneFlags[practiceAllKey(currentId)], label: { mn: 'Бие даах дасгалыг бүгдийг хийх', en: 'Do all the practice' } }]
-      : []),
-    ...(isLastLesson && chapterTopics.length > 0
-      ? [
-          {
-            id: 'selfcheck',
-            step: 4,
-            done: selfCheckDone,
-            label: { mn: 'Бүлгийн сурах зорилт, түлхүүр үгийг үнэлэх', en: 'Rate the chapter’s objectives and key words' },
-            run: () => {
-              goBlock(4);
-              window.setTimeout(scrollToUnrated, 400);
-            }
-          }
-        ]
       : [])
   ];
   const missing = (b: number) => (free ? undefined : missingBefore(gate, b));
@@ -609,6 +609,11 @@ export const LessonSeries: React.FC<{
                   <ConceptMapButton mn={mn} purpose="review" />
                 </div>
               )}
+              {/* The chapter's last lesson: the self-check of the chapter's objectives and key words, required before the
+                  exit ticket */}
+              {isLastLesson && !free && !selfCheckDone && chapterTopics.length > 0 && (
+                <ChapterSelfCheck topics={chapterTopics} mn={mn} level={level} />
+              )}
               <div className={HEADING}>{mn ? 'Гарах билет (үнэлгээ)' : 'Exit ticket (assessment)'}</div>
               {/* The exit ticket opens once every part of the lesson is done; until then, the list of what is left */}
               {exitOpen ? (
@@ -660,10 +665,6 @@ export const LessonSeries: React.FC<{
                   onGo={goBlock}
                   canGo={b => !stepLocked(b)}
                 />
-              )}
-              {/* The chapter's last lesson: the self-check of the chapter's objectives and key words, a bonus */}
-              {isLastLesson && !free && !selfCheckDone && chapterTopics.length > 0 && (
-                <ChapterSelfCheck topics={chapterTopics} mn={mn} level={level} bonus />
               )}
             </div>
           )}

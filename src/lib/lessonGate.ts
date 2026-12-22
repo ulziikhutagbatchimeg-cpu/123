@@ -3,10 +3,10 @@ import { keepValue, KEPT_RESTORED } from './accountCopy';
 import type { GlossaryTerm } from '../data/statesLessonSupport';
 
 // What a student has to finish in a lesson before its later steps and its exit ticket open: the prediction, the quick check
-// and at least PRACTICE_MIN tasks of the practice set. The lesson's simulation, the whole practice set and the chapter's
-// self-check are not required: each one done earns BONUS_POINTS (lib/chapterChecklist counts them). Each "done" mark is kept
-// like the answers (on this device and on the account), and it stays once earned, so doing a part again never closes the
-// steps after it.
+// and at least PRACTICE_MIN tasks of the practice set, and in a chapter's last lesson the self-check of the chapter's
+// objectives and key words (before its exit ticket). The lesson's simulation and the whole practice set are not required:
+// each one done earns BONUS_POINTS (lib/chapterChecklist counts them). Each "done" mark is kept like the answers (on this
+// device and on the account), and it stays once earned, so doing a part again never closes the steps after it.
 
 type Bi = { en: string; mn: string };
 
@@ -16,6 +16,7 @@ export interface GateItem {
   step: number;
   done: boolean;
   label: Bi;
+  run?: () => void; // goes to it, when the step alone is not enough (the self-check's first row still to rate)
 }
 
 const DONE_EVENT = 'chem-done-changed';

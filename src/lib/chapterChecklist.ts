@@ -35,7 +35,7 @@ const ACTIVITY_EVENT = 'chem-activity-changed';
 
 // One part of a lesson: one to finish before its exit ticket, or bonus work that earns BONUS_POINTS and keeps nothing closed
 export interface PartDef {
-  id: string; // prediction, quick, practice (required); lab-<n>, practice-all, selfcheck (bonus)
+  id: string; // prediction, quick, practice, selfcheck (required); lab-<n>, practice-all (bonus)
   label: Bi;
   bonus?: boolean;
 }
@@ -95,7 +95,7 @@ export const courseLessons = (course: CourseChoice, level: Level): LessonDef[] =
         if (l.id !== 'states-2') parts.push({ id: 'lab-0', label: labLabel(1, false), bonus: true });
         if ((QUICK_CHECKS[l.id] ?? []).length > 0) parts.push({ id: 'quick', label: PART_LABEL.quick });
         parts.push(...practiceParts((STATES_PRACTICE[l.id] ?? []).length));
-        if (i === STATES_LESSONS.length - 1) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck, bonus: true });
+        if (i === STATES_LESSONS.length - 1) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck });
         out.push({ key: l.id, chapterId: ch.id, code: { mn: `L${l.number}`, en: `L${l.number}` }, title: l.title, parts: ordered(parts), gated: true });
       });
       return;
@@ -110,7 +110,7 @@ export const courseLessons = (course: CourseChoice, level: Level): LessonDef[] =
         labs.forEach((k, n) => parts.push({ id: `lab-${k}`, label: labLabel(n + 1, labs.length > 1), bonus: true }));
         if (quickCheckFor(l, series.glossary).length > 0) parts.push({ id: 'quick', label: PART_LABEL.quick });
         parts.push(...practiceParts((series.practice[l.id] ?? []).length));
-        if (i === lessons.length - 1 && ch.topics.length > 0) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck, bonus: true });
+        if (i === lessons.length - 1 && ch.topics.length > 0) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck });
         out.push({ key: l.id, chapterId: ch.id, code: { mn: `L${l.number}`, en: `L${l.number}` }, title: l.title, parts: ordered(parts), gated: true });
       });
     }
@@ -119,8 +119,8 @@ export const courseLessons = (course: CourseChoice, level: Level): LessonDef[] =
       const parts: PartDef[] = [{ id: 'prediction', label: PART_LABEL.prediction }];
       if ((plan.quick ?? []).length > 0) parts.push({ id: 'quick', label: PART_LABEL.quick });
       parts.push(...practiceParts(plan.practice.length));
-      // The chapter's self-check earns its bonus once: in the last lesson of the series when the chapter has one
-      if (ch.topics.length > 0 && !series) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck, bonus: true });
+      // The chapter's self-check is asked for once: in the last lesson of the series when the chapter has one
+      if (ch.topics.length > 0 && !series) parts.push({ id: 'selfcheck', label: PART_LABEL.selfcheck });
       out.push({
         key: `alevel_${ch.id}`,
         chapterId: ch.id,
@@ -239,7 +239,7 @@ export interface ChapterRow {
   topics: TopicRow[]; // the end-of-topic tests (IGCSE chapter 1 has none)
   lo: Tally3 | null;
   kw: Tally3 | null;
-  done: number; // the items done: lessons passed and topic tests passed (the self-check is bonus work, not counted here)
+  done: number; // the items done: lessons passed and topic tests passed (the self-check is a part of the last lesson)
   total: number;
   bonus: number; // the bonus points earned in the chapter's lessons, BONUS_POINTS for each bonus part done
   bonusTotal: number;
@@ -343,8 +343,9 @@ export const buildChecklist = (
           });
     const lo = sc?.lo && sc.lo.total > 0 ? sc.lo : null;
     const kw = sc?.kw && sc.kw.total > 0 ? sc.kw : null;
-    // What the chapter asks for: its lessons passed and its topic tests passed. The self-check, the simulations and the
-    // whole practice sets are bonus work, and so are the lessons of a chapter the teacher opened (optional above).
+    // What the chapter asks for: its lessons passed and its topic tests passed (the self-check is a part of its last lesson,
+    // asked for before that lesson's exit ticket). The simulations and the whole practice sets are bonus work, and so are the
+    // lessons of a chapter the teacher opened (optional above).
     const required = rows.filter(r => !r.optional);
     const total = required.length + topics.length;
     const done = required.filter(r => r.passed).length + topics.filter(t => t.passed).length;

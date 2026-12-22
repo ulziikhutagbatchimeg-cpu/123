@@ -215,7 +215,7 @@ const ChapterDetail: React.FC<{ ch: ChapterRow; mn: boolean; onGo?: (chapter: Ch
                 <ul className="mt-1.5 grid gap-1 sm:grid-cols-2">
                   {r.parts.map(p => (
                     <li key={p.id} className={`flex items-center gap-1.5 text-[11px] ${p.done ? 'text-slate-500' : p.bonus ? 'text-slate-700' : 'text-slate-900 font-bold'}`}>
-                      <Tick done={p.done || (r.passed && !p.bonus)} />
+                      <Tick done={p.done || (r.passed && !p.bonus && p.id !== 'selfcheck')} />
                       {t(p.label, mn)}
                       {p.bonus && <span className="rounded bg-amber-100 px-1 text-[10px] font-black text-amber-800">⭐ +{BONUS_POINTS}</span>}
                     </li>
@@ -248,7 +248,7 @@ const ChapterDetail: React.FC<{ ch: ChapterRow; mn: boolean; onGo?: (chapter: Ch
     )}
     {(ch.lo || ch.kw) && (
       <div className="space-y-1">
-        <div className="text-[11px] font-black uppercase tracking-wide text-slate-500">{mn ? 'Өөрийн үнэлгээ (заавал биш)' : 'Self-check (not required)'}</div>
+        <div className="text-[11px] font-black uppercase tracking-wide text-slate-500">{mn ? 'Өөрийн үнэлгээ (заавал)' : 'Self-check (required)'}</div>
         <ul className="space-y-1">
           {ch.lo && (
             <li className="flex items-center gap-1.5 text-[11px] text-slate-900">

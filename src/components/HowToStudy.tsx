@@ -388,7 +388,10 @@ export const HowToStudy: React.FC = () => {
       name: { en: 'Self-check: objectives and key words', mn: 'Өөрийн үнэлгээ: зорилт, түлхүүр үг' },
       where: { en: 'The topic’s Objectives and Key words parts, and the last lesson of a chapter', mn: 'Сэдвийн «Зорилго», «Түлхүүр үг» хэсэг, бүлгийн сүүлийн хичээл' },
       what: { en: 'Rate each one: I can, or not yet', mn: 'Тус бүрийг «Чадна» эсвэл «Хараахан» гэж үнэлнэ' },
-      opens: { en: 'Not required: it shows what to review; the whole chapter rated in its last lesson: +10 bonus points', mn: 'Заавал биш: юуг давтахаа харуулна; бүлгийн сүүлийн хичээлд бүгдийг үнэлбэл +10 нэмэлт оноо' }
+      opens: {
+        en: 'Required. The topic’s: Mark as completed, its end-of-topic test and the next topic. The whole chapter’s: the exit ticket of its last lesson',
+        mn: 'Заавал. Сэдвийнх: «Судалснаар тэмдэглэх», сэдвийн шалгалт, дараагийн сэдэв. Бүлгийнх бүгд: бүлгийн сүүлийн хичээлийн гарах билет'
+      }
     },
     {
       name: { en: 'End-of-topic test', mn: 'Сэдвийн шалгалт' },
@@ -425,10 +428,11 @@ export const HowToStudy: React.FC = () => {
     { en: 'The site opens once your teacher approves your request to join.', mn: 'Элсэх хүсэлтийг тань багш зөвшөөрсний дараа сайт нээгдэнэ.' },
     { en: 'The lessons open once you rate the five self-rating questions (1–5).', mn: 'Өөрийн үнэлгээний 5 асуултыг (1–5) үнэлсний дараа хичээлүүд нээгдэнэ.' },
     { en: 'In a lesson: the prediction opens step 2; the quick check opens step 4; at least 3 practice tasks open the exit ticket.', mn: 'Хичээл дотор: таамаглал бичихэд 2-р алхам, түргэн шалгалтыг дуусгахад 4-р алхам, дасгалаас дор хаяж 3-ыг хийхэд гарах билет нээгдэнэ.' },
-    { en: 'Not required, +10 bonus points each: the lesson’s simulation, the whole practice set, and in a chapter’s last lesson the self-check of its objectives and key words.', mn: 'Заавал биш, тус бүр +10 нэмэлт оноо: хичээлийн симуляц, бүх дасгал, бүлгийн сүүлийн хичээлд зорилт, түлхүүр үгийн өөрийн үнэлгээ.' },
+    { en: 'In a chapter’s last lesson, the exit ticket also waits for the self-check: every objective and key word of the chapter rated, I can or not yet.', mn: 'Бүлгийн сүүлийн хичээлд гарах билет мөн өөрийн үнэлгээг хүлээнэ: бүлгийн бүх зорилт, түлхүүр үгийг «Чадна / Хараахан» гэж үнэлнэ.' },
+    { en: 'Not required, +10 bonus points each: the lesson’s simulation and the whole practice set.', mn: 'Заавал биш, тус бүр +10 нэмэлт оноо: хичээлийн симуляц, бүх дасгал.' },
     { en: 'An exit ticket above 60% opens the next lesson. After the last lesson of a chapter, the next chapter opens.', mn: 'Гарах билетэд 60%-иас дээш авбал дараагийн хичээл нээгдэнэ. Бүлгийн сүүлийн хичээлийн дараа дараагийн бүлэг нээгдэнэ.' },
     { en: 'Objectives and Key words are always open. A topic’s other parts open once every lesson of its chapter is passed.', mn: '«Зорилго», «Түлхүүр үг» үргэлж нээлттэй. Сэдвийн бусад хэсэг тухайн бүлгийн бүх хичээлийг давсны дараа нээгдэнэ.' },
-    { en: 'The end-of-topic test is always there at the foot of the topic. Rating the objectives and key words first (I can, or not yet) is not required, but it shows you what to review. Your teacher sees the ratings.', mn: 'Сэдвийн шалгалт сэдвийн доор үргэлж нээлттэй. Түүний өмнө зорилт, түлхүүр үгээ «Чадна / Хараахан» гэж үнэлэх нь заавал биш, гэхдээ юуг давтахаа харуулна. Үнэлгээг багш харна.' },
+    { en: 'A topic’s Mark as completed, its end-of-topic test (at the foot of the topic) and the Next topic button open once every objective and key word of the topic is rated, I can or not yet. It shows you what to review. Your teacher sees the ratings.', mn: 'Сэдвийн «Судалснаар тэмдэглэх», сэдвийн шалгалт (сэдвийн доор), «Дараагийн сэдэв» товч тухайн сэдвийн бүх зорилт, түлхүүр үгийг «Чадна / Хараахан» гэж үнэлсний дараа нээгдэнэ. Юуг давтахаа харуулна. Үнэлгээг багш харна.' },
     { en: 'A chapter without lessons: each topic opens when the one before is finished (end-of-topic test above 60%, or Mark as completed).', mn: 'Хичээлгүй бүлэгт: өмнөх сэдэв дуусахад дараагийн сэдэв нээгдэнэ (сэдвийн шалгалт 60%-иас дээш, эсвэл «Судалснаар тэмдэглэх»).' },
     { en: 'Full access from your teacher opens everything at once.', mn: 'Багш бүрэн эрх өгвөл бүх зүйл нэг дор нээгдэнэ.' }
   ];

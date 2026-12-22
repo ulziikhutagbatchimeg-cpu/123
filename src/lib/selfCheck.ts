@@ -5,8 +5,8 @@ import type { LearningObjective, Topic } from '../types/chemistry';
 import { KEY_TERMS } from '../data/alevelKeyTerms';
 
 // The student's own rating of each learning objective and key word: "I can" (true) or "not yet" (false); no rating yet when
-// absent. Every objective and key word of a topic must be rated before its end-of-topic test, and every one of a chapter
-// before the exit ticket of its last lesson. The ratings are kept on this device and on the account (lib/accountCopy), go to
+// absent. Every objective and key word of a topic must be rated before the topic is marked studied, and every one of a
+// chapter before the exit ticket of its last lesson. The ratings are kept on this device and on the account (lib/accountCopy), go to
 // the teacher with the student's results (lib/resultSync), and the objectives also with the progress checklist.
 //  - Objectives: chem_cambridge_checklist, by objective id (the "I can" checklist the teacher's Skills checklist reads).
 //  - IGCSE key words: chem_keyword_ratings, by topic, then key-word id. The ticks kept before (chem_igcse_keyword_ticks)
@@ -158,4 +158,14 @@ export const chapterProgress = (topics: Topic[], sc: SelfCheckState, level: Leve
   const lo = tallyOf(los.map(o => sc.lo[o.id]));
   const kw = tallyOf(words.map(w => wordRating(sc, w)));
   return { lo, kw, complete: lo.rated === lo.total && kw.rated === kw.total };
+};
+
+// The chapter's self-check as a part of a lesson to finish, with how many of its rows are rated so far
+export const selfCheckLabel = (p: { lo: Tally3; kw: Tally3 }, step?: number): { en: string; mn: string } => {
+  const rated = p.lo.rated + p.kw.rated;
+  const total = p.lo.total + p.kw.total;
+  return {
+    mn: `Бүлгийн сурах зорилт, түлхүүр үгийг бүгдийг үнэлэх (${rated}/${total}${step ? `, ${step}-р алхам` : ''})`,
+    en: `Rate every objective and key word of the chapter (${rated}/${total}${step ? `, step ${step}` : ''})`
+  };
 };

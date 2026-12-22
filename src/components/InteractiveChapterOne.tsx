@@ -25,7 +25,7 @@ import {
 } from '../lib/lessonGate';
 import { AboutLine, LessonChecklist, LessonTodo, TermChips, type BonusItem } from './LessonChecklist';
 import { ChapterSelfCheck, scrollToUnrated } from './SelfCheckList';
-import { chapterProgress, useSelfCheck } from '../lib/selfCheck';
+import { chapterProgress, selfCheckLabel, useSelfCheck } from '../lib/selfCheck';
 import { CURRICULUM_CHAPTERS } from '../data/curriculumData';
 import { StatesGlossary } from './StatesGlossary';
 import { STATES_INQUIRY, type StructuredItem } from '../data/statesInquiry';
@@ -1137,9 +1137,9 @@ export const InteractiveChapterOne: React.FC<{
   // A lesson whose exit ticket is already passed (on any device) keeps every step open
   const passed = (scores[lesson.id] ?? -1) > UNLOCK_ABOVE;
   const free = allOpen || teacher || passed;
-  // The parts to finish, in order: the prediction, the quick check and at least PRACTICE_MIN practice tasks. Each step opens
-  // once every part before it is done, and the exit ticket once all of them are. The simulation (lessons 1, 3 and 4), the
-  // whole practice set and the chapter's self-check (last lesson) are bonus work (lib/lessonGate).
+  // The parts to finish, in order: the prediction, the quick check and at least PRACTICE_MIN practice tasks, and in the last
+  // lesson the chapter's self-check. Each step opens once every part before it is done, and the exit ticket once all of them
+  // are. The simulation (lessons 1, 3 and 4) and the whole practice set are bonus work (lib/lessonGate).
   const hasLab = lesson.id !== 'states-2';
   const practiceItems = STATES_PRACTICE[lesson.id] ?? [];
   const doneFlags = useDoneFlags([labDoneKey(lesson.id, 0), practiceDoneKey(lesson.id), practiceAllKey(lesson.id)]);
@@ -1155,6 +1155,21 @@ export const InteractiveChapterOne: React.FC<{
       : []),
     ...(practiceItems.length > 0
       ? [{ id: 'practice', step: 3, done: !!doneFlags[practiceDoneKey(lesson.id)], label: practiceLabel(practiceItems.length, 4) }]
+      : []),
+    // The chapter's last lesson asks for the self-check of the chapter's objectives and key words before its exit ticket
+    ...(isLastLesson
+      ? [
+          {
+            id: 'selfcheck',
+            step: 4,
+            done: selfCheckDone,
+            label: selfCheckLabel(chapterSelf, 5),
+            run: () => {
+              goBlock(4);
+              window.setTimeout(scrollToUnrated, 400);
+            }
+          }
+        ]
       : [])
   ];
   // A step's expected answers show to the student once its work is done (lib/lessonGate), even where every step is open
@@ -1172,20 +1187,6 @@ export const InteractiveChapterOne: React.FC<{
       : []),
     ...(practiceItems.length > PRACTICE_MIN
       ? [{ id: 'practice-all', step: 3, done: !!doneFlags[practiceAllKey(lesson.id)], label: { mn: 'Бие даах дасгалыг бүгдийг хийх', en: 'Do all the practice' } }]
-      : []),
-    ...(isLastLesson
-      ? [
-          {
-            id: 'selfcheck',
-            step: 4,
-            done: selfCheckDone,
-            label: { mn: 'Бүлгийн сурах зорилт, түлхүүр үгийг үнэлэх', en: 'Rate the chapter’s objectives and key words' },
-            run: () => {
-              goBlock(4);
-              window.setTimeout(scrollToUnrated, 400);
-            }
-          }
-        ]
       : [])
   ];
   const missing = (b: number) => (free ? undefined : missingBefore(gate, b));
@@ -1528,6 +1529,8 @@ export const InteractiveChapterOne: React.FC<{
           <span className="font-black">{mn ? 'Загварын хязгаар: ' : 'Limit of the model: '}</span>
           {mn ? plan.limitation.mn : plan.limitation.en}
         </div>
+        {/* The chapter's last lesson: the self-check of the chapter's objectives and key words, required before the exit ticket */}
+        {isLastLesson && !free && !selfCheckDone && <ChapterSelfCheck topics={chapterTopics} mn={mn} level={level} />}
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Гарах билет (үнэлгээ)' : 'Exit ticket (assessment)'}</div>
           {/* The exit ticket opens once every part of the lesson is done; until then, the list of what is left */}
@@ -1567,8 +1570,6 @@ export const InteractiveChapterOne: React.FC<{
             <LessonChecklist gate={gate} mn={mn} onGo={goBlock} />
           )}
         </div>
-        {/* The chapter's last lesson: the self-check of the chapter's objectives and key words, a bonus */}
-        {isLastLesson && !free && !selfCheckDone && <ChapterSelfCheck topics={chapterTopics} mn={mn} level={level} bonus />}
         <details className="space-y-3">
           <summary className="cursor-pointer text-xs font-black text-slate-900 dark:text-white">
             {mn ? 'Өөрийн үнэлгээний хуудас (33 оноо)' : 'Self-assessment sheet (33 points)'}

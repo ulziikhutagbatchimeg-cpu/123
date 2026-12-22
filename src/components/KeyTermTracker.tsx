@@ -51,8 +51,8 @@ export const KeyTermTracker: React.FC<{ chapterId: string; mn: boolean }> = ({ c
       </div>
       <p className="text-[11px] text-slate-600 dark:text-slate-400">
         {mn
-          ? `Номын түлхүүр үг: ${terms.length} · Глоссарийн үг: ${glossaryCount}. Үг бүрийг «Чадна» эсвэл «Хараахан» гэж үнэлж болно (заавал биш); бүгдийг үнэлбэл нэмэлт оноо авна.`
-          : `Key terms in the book: ${terms.length} · Glossary entries: ${glossaryCount}. You can rate each term I can or not yet (not required); rating them all earns bonus points.`}
+          ? `Номын түлхүүр үг: ${terms.length} · Глоссарийн үг: ${glossaryCount}. Үг бүрийг «Чадна» эсвэл «Хараахан» гэж заавал үнэлнэ: бүгдийг үнэлсний дараа сэдвийг «Судалсан» гэж тэмдэглэж, сэдвийн шалгалт өгнө.`
+          : `Key terms in the book: ${terms.length} · Glossary entries: ${glossaryCount}. Rate each term, I can or not yet: it is required before you mark the topic completed and take its test.`}
       </p>
 
       <div className="flex items-center gap-3">

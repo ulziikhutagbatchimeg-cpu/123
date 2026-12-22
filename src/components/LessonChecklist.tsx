@@ -27,10 +27,10 @@ export const LessonChecklist: React.FC<{ gate: GateItem[]; mn: boolean; onGo: (s
           {!g.done && (
             <button
               type="button"
-              onClick={() => onGo(g.step)}
+              onClick={g.run ?? (() => onGo(g.step))}
               className="rounded-lg border border-amber-400 bg-white px-2 py-0.5 text-xs font-bold text-amber-900 hover:border-amber-600 dark:bg-slate-900 dark:text-amber-200"
             >
-              {mn ? `${g.step + 1}-р алхам руу →` : `Go to step ${g.step + 1} →`}
+              {g.run ? (mn ? 'Үнэлэх →' : 'Rate them →') : mn ? `${g.step + 1}-р алхам руу →` : `Go to step ${g.step + 1} →`}
             </button>
           )}
         </li>
@@ -39,8 +39,7 @@ export const LessonChecklist: React.FC<{ gate: GateItem[]; mn: boolean; onGo: (s
   </div>
 );
 
-// Work in a lesson that earns bonus points and keeps nothing closed: its simulation, the whole practice set, and on the
-// chapter's last lesson the self-check of the chapter's objectives and key words
+// Work in a lesson that earns bonus points and keeps nothing closed: its simulation and the whole practice set
 export interface BonusItem {
   id: string;
   label: Bi;
@@ -89,7 +88,7 @@ export const LessonTodo: React.FC<{
           <li key={g.id} className="flex flex-wrap items-center gap-2 text-sm">
             <Circle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
             <span className="font-bold text-slate-900 dark:text-white">{mn ? g.label.mn : g.label.en}</span>
-            {goButton(g.step)}
+            {goButton(g.step, undefined, g.run)}
           </li>
         ))}
         <li className="flex flex-wrap items-center gap-2 text-sm">

@@ -8,7 +8,7 @@ import { AboutLine, LessonChecklist, LessonTodo, TermChips, type BonusItem } fro
 import { ALEVEL_LESSON_SERIES } from '../data/latticeLessons';
 import type { GlossaryTerm } from '../data/statesLessonSupport';
 import { ChapterSelfCheck, scrollToUnrated } from './SelfCheckList';
-import { chapterProgress, useSelfCheck } from '../lib/selfCheck';
+import { chapterProgress, selfCheckLabel, useSelfCheck } from '../lib/selfCheck';
 import { ALEVEL_CHAPTERS } from '../data/alevelCurriculum';
 import type { AlevelInquiryPlan } from '../data/alevelInquiryTypes';
 import { StepSticker } from './StepSticker';
@@ -314,27 +314,28 @@ export const AlevelInquiryLesson: React.FC<{
       : []),
     ...(plan.practice.length > 0
       ? [{ id: 'practice', step: 3, done: !!doneFlags[practiceDoneKey(lessonKey)], label: practiceLabel(plan.practice.length, 4) }]
-      : [])
-  ];
-  // The bonus work (lib/lessonGate): the whole practice set and the chapter's self-check
-  const bonus: BonusItem[] = [
-    ...(plan.practice.length > PRACTICE_MIN
-      ? [{ id: 'practice-all', step: 3, done: !!doneFlags[practiceAllKey(lessonKey)], label: { mn: 'Бие даах дасгалыг бүгдийг хийх', en: 'Do all the practice' } }]
       : []),
-    // Once per chapter: a chapter with a lesson series gives this bonus in the series' last lesson
+    // The chapter's self-check of its objectives and key words, before the exit ticket. Once per chapter: a chapter with a
+    // lesson series asks for it in the series' last lesson.
     ...(chapterTopics.length > 0 && !ALEVEL_LESSON_SERIES[chapterId]
       ? [
           {
             id: 'selfcheck',
             step: 4,
             done: selfCheckDone,
-            label: { mn: 'Бүлгийн сурах зорилт, түлхүүр үгийг үнэлэх', en: 'Rate the chapter’s objectives and key words' },
+            label: selfCheckLabel(chapterSelf, 5),
             run: () => {
               goStep(4);
               window.setTimeout(scrollToUnrated, 400);
             }
           }
         ]
+      : [])
+  ];
+  // The bonus work (lib/lessonGate): the whole practice set
+  const bonus: BonusItem[] = [
+    ...(plan.practice.length > PRACTICE_MIN
+      ? [{ id: 'practice-all', step: 3, done: !!doneFlags[practiceAllKey(lessonKey)], label: { mn: 'Бие даах дасгалыг бүгдийг хийх', en: 'Do all the practice' } }]
       : [])
   ];
   const missing = (b: number) => (free ? undefined : missingBefore(gate, b));
@@ -562,6 +563,8 @@ export const AlevelInquiryLesson: React.FC<{
             <ConceptMapButton mn={mn} purpose="review" />
           </div>
         )}
+        {/* The chapter's self-check of every objective and key term, required before the exit ticket */}
+        {!free && !selfCheckDone && chapterTopics.length > 0 && <ChapterSelfCheck topics={chapterTopics} mn={mn} />}
         <div className="space-y-2">
           <div className={HEADING}>{mn ? 'Гарах билет (үнэлгээ)' : 'Exit ticket (assessment)'}</div>
           {/* The exit ticket opens once every part of the lesson is done; until then, the list of what is left */}
@@ -590,8 +593,6 @@ export const AlevelInquiryLesson: React.FC<{
             <LessonChecklist gate={gate} mn={mn} onGo={goStep} />
           )}
         </div>
-        {/* The chapter's self-check of every objective and key term, a bonus */}
-        {!free && !selfCheckDone && chapterTopics.length > 0 && <ChapterSelfCheck topics={chapterTopics} mn={mn} bonus />}
       </Step>
 
       <div className="flex items-center justify-between gap-3">

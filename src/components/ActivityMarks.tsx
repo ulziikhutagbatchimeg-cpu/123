@@ -211,8 +211,8 @@ export const ActivityMarks: React.FC<{
           )}
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {t(
-              `Lesson steps: write the prediction, answer the quick check, do the practice. Lesson passed: exit ticket above ${PASS_ABOVE}%. +${BONUS_POINTS} work (not required): the simulation, all the practice, and the chapter's self-check in its last lesson.`,
-              `Хичээлийн алхам: таамаглал бичих, түргэн шалгалт, бие даах дасгал. Хичээл давсан: гарах билет ${PASS_ABOVE}%-аас дээш. +${BONUS_POINTS} ажил (заавал биш): симуляц, бүх дасгал, бүлгийн сүүлийн хичээлд өөрийн үнэлгээ.`
+              `Lesson steps: write the prediction, answer the quick check, do the practice, and in a chapter's last lesson the self-check of its objectives and key words. Lesson passed: exit ticket above ${PASS_ABOVE}%. +${BONUS_POINTS} work (not required): the simulation and all the practice.`,
+              `Хичээлийн алхам: таамаглал бичих, түргэн шалгалт, бие даах дасгал, бүлгийн сүүлийн хичээлд зорилт, түлхүүр үгийн өөрийн үнэлгээ. Хичээл давсан: гарах билет ${PASS_ABOVE}%-аас дээш. +${BONUS_POINTS} ажил (заавал биш): симуляц, бүх дасгал.`
             )}
           </p>
         </div>

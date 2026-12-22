@@ -670,6 +670,17 @@ export const CurriculumView: React.FC = () => {
   };
 
   const isCompleted = stats.completedTopics.includes(currentTopic.id);
+  // The topic's self-check (every objective and key word rated, I can or not yet) is required of every student before the
+  // topic is marked studied, before its end-of-topic test and before the next topic opens. The teacher's own view skips it.
+  const topicSelf = topicProgress(currentTopic, selfCheck, contentLevel);
+  const topicRated = teacherOnScreen || topicSelf.complete;
+  const ratedCount = `${topicSelf.lo.rated + topicSelf.kw.rated}/${topicSelf.lo.total + topicSelf.kw.total}`;
+  // Opens the topic's first part still to rate (objectives, then key words) and brings it into view
+  const goRate = () => {
+    const part: TopicPart = topicSelf.lo.rated < topicSelf.lo.total ? 'objectives' : 'vocab';
+    setTopicPart(part);
+    window.setTimeout(() => document.querySelector(`[data-topic-part="${part}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  };
 
   // Every worked example for this topic: the original one, then the ones from the revision deck
   const examples = [currentTopic.workedExample, ...(currentTopic.workedExamples ?? [])].filter(
@@ -737,7 +748,9 @@ export const CurriculumView: React.FC = () => {
   const shownIndex = allTopics.findIndex(t => t.id === shown.id);
   const nextTopic = allTopics[shownIndex + 1];
   const prevTopic = shownIndex > 0 ? allTopics[shownIndex - 1] : undefined;
-  const nextLocked = !!nextTopic && isTopicLocked(nextTopic.id);
+  // The next topic waits for this topic's self-check, as well as for its own lock
+  const nextSelfLocked = !!nextTopic && !topicRated;
+  const nextLocked = !!nextTopic && (isTopicLocked(nextTopic.id) || nextSelfLocked);
 
   // The programme switch: IGCSE 0620 lessons or the AS & A Level 9701 revision
   const programmeSwitch = <CourseSwitch />;
@@ -1379,17 +1392,36 @@ export const CurriculumView: React.FC = () => {
               </h1>
             </div>
 
-            <button
-              onClick={() => markTopicComplete(currentTopic.id)}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl text-base font-black transition-all shadow-sm ${
-                isCompleted
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
-                  : 'bg-emerald-600 hover:bg-emerald-500 text-white'
-              }`}
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{isCompleted ? (mode === 'mn' ? 'Судалсан ✔' : 'Completed ✔') : (mode === 'mn' ? 'Судалснаар тэмдэглэх' : 'Mark as Completed')}</span>
-            </button>
+            {/* The topic is marked studied once its objectives and key words are all rated; until then the button opens the
+                part still to rate */}
+            {isCompleted || topicRated ? (
+              <button
+                onClick={() => markTopicComplete(currentTopic.id)}
+                className={`flex items-center gap-2 px-5 py-3 rounded-xl text-base font-black transition-all shadow-sm ${
+                  isCompleted
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>{isCompleted ? (mode === 'mn' ? 'Судалсан ✔' : 'Completed ✔') : (mode === 'mn' ? 'Судалснаар тэмдэглэх' : 'Mark as Completed')}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={goRate}
+                title={mode === 'mn' ? 'Эхлээд зорилго, түлхүүр үгээ үнэлнэ' : 'Rate the objectives and key words first'}
+                className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-black border border-amber-400 bg-amber-50 text-amber-900 hover:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-700"
+              >
+                <Lock className="w-4 h-4 shrink-0" aria-hidden />
+                <span className="text-left">
+                  {mode === 'mn' ? 'Судалснаар тэмдэглэх' : 'Mark as Completed'}
+                  <span className="block text-[11px] font-bold">
+                    {mode === 'mn' ? `Эхлээд өөрийн үнэлгээ: ${ratedCount}` : `Self-check first: ${ratedCount}`}
+                  </span>
+                </span>
+              </button>
+            )}
           </div>
           {/* The coursebook comes first: the student reads these pages, then uses the lesson to check and practise */}
           {COURSEBOOK[currentTopic.chapterId] && (
@@ -1479,7 +1511,7 @@ export const CurriculumView: React.FC = () => {
             );
           })()}
 
-          <div className={topicPart === 'objectives' ? '' : 'hidden'}>
+          <div data-topic-part="objectives" className={topicPart === 'objectives' ? 'scroll-mt-20' : 'hidden'}>
           {/* Step 1: Learning Objectives Checklist */}
           <div className="mt-5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1505,11 +1537,11 @@ export const CurriculumView: React.FC = () => {
               </div>
               )}
             </div>
-            {/* "I can" self-check: not required; it shows the student what to review */}
+            {/* "I can" self-check: required before the topic is marked studied, its test and the next topic */}
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {mode === 'mn'
-                ? 'Зорилт бүрийг «Чадна» эсвэл «Хараахан» гэж үнэлж болно (заавал биш). Юуг давтахаа мэдэхэд тусална. Үнэлгээг багш харна.'
-                : 'You can rate each statement, I can or not yet (not required). It shows you what to review. Your teacher sees the ratings.'}
+                ? 'Зорилт бүрийг «Чадна» эсвэл «Хараахан» гэж заавал үнэлнэ. Зорилго, түлхүүр үгийг бүгдийг үнэлсний дараа сэдвийг «Судалсан» гэж тэмдэглэж, сэдвийн шалгалт өгч, дараагийн сэдэв рүү орно. Юуг давтахаа мэдэхэд тусална. Үнэлгээг багш харна.'
+                : 'Rate every statement, I can or not yet: it is required. Once every objective and key word is rated, you can mark the topic completed, take its test and go on to the next topic. It shows you what to review. Your teacher sees the ratings.'}
             </p>
             <SelfCheckList topic={currentTopic} mn={mode === 'mn'} level={contentLevel} show="objectives" />
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
@@ -1539,7 +1571,7 @@ export const CurriculumView: React.FC = () => {
           </div>
         </div>
 
-        <div className={topicPart === 'vocab' ? '' : 'hidden'}>
+        <div data-topic-part="vocab" className={topicPart === 'vocab' ? 'scroll-mt-20' : 'hidden'}>
         {/* Step 2: Key Vocabulary Flashcards */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -2056,21 +2088,22 @@ export const CurriculumView: React.FC = () => {
             <ConceptMapButton mn={mode === 'mn'} purpose="review" />
           </div>
         )}
-        {/* The end-of-topic test is open: the self-check of the topic's objectives and key words is not required. Until it
-            is done it is offered here, folded, to show the student what to review before the test. */}
-        {shown.chapterId !== 'ch-states-of-matter' && access !== 'open' && !topicProgress(shown, selfCheck, contentLevel).complete && (
-          <details className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <summary className="cursor-pointer text-sm font-black text-slate-900 dark:text-white">
-              {mode === 'mn'
-                ? 'Шалгалтын өмнө (заавал биш): энэ сэдвийн зорилт, түлхүүр үгийг «Чадна / Хараахан» гэж үнэлэх'
-                : 'Before the test (not required): rate this topic’s objectives and key words, I can or not yet'}
-            </summary>
-            <div className="mt-3">
-              <SelfCheckList topic={shown} mn={mode === 'mn'} level={contentLevel} />
+        {/* The end-of-topic test opens once the topic's objectives and key words are all rated: until then the self-check
+            stands in its place */}
+        {shown.chapterId !== 'ch-states-of-matter' && !topicRated && (
+          <div className="bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+            <div className="flex items-start gap-2 text-sm font-black text-amber-900 dark:text-amber-200">
+              <Lock className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+              <span>
+                {mode === 'mn'
+                  ? `Сэдвийн шалгалт энэ сэдвийн зорилт, түлхүүр үгийг бүгдийг «Чадна / Хараахан» гэж үнэлсний дараа нээгдэнэ (${ratedCount})`
+                  : `The topic test opens once every objective and key word of this topic is rated, I can or not yet (${ratedCount})`}
+              </span>
             </div>
-          </details>
+            <SelfCheckList topic={shown} mn={mode === 'mn'} level={contentLevel} />
+          </div>
         )}
-        {shown.chapterId !== 'ch-states-of-matter' && (
+        {shown.chapterId !== 'ch-states-of-matter' && topicRated && (
           <TopicCheck
             key={shown.id}
             topic={shown}
@@ -2100,7 +2133,15 @@ export const CurriculumView: React.FC = () => {
             type="button"
             onClick={() => nextTopic && !nextLocked && selectTopic(nextTopic.id)}
             disabled={!nextTopic || nextLocked}
-            title={nextTopic ? (nextLocked ? (mode === 'mn' ? 'Өмнөх сэдвийг эхлээд дуусга' : 'Pass the topic before first') : (mode === 'mn' ? nextTopic.titleMn : nextTopic.titleEn)) : undefined}
+            title={
+              nextTopic
+                ? nextSelfLocked
+                  ? mode === 'mn' ? 'Эхлээд энэ сэдвийн зорилго, түлхүүр үгээ үнэлнэ' : 'Rate this topic’s objectives and key words first'
+                  : nextLocked
+                    ? mode === 'mn' ? 'Өмнөх сэдвийг эхлээд дуусга' : 'Pass the topic before first'
+                    : mode === 'mn' ? nextTopic.titleMn : nextTopic.titleEn
+                : undefined
+            }
             className="flex-1 min-w-0 flex items-center justify-end gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-left text-sm font-bold text-white disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <span className="min-w-0 flex flex-col items-end">
@@ -2110,6 +2151,22 @@ export const CurriculumView: React.FC = () => {
             {nextLocked ? <Lock className="w-4 h-4 shrink-0" aria-hidden /> : <ChevronRight className="w-4 h-4 shrink-0" aria-hidden />}
           </button>
         </nav>
+        {/* Why the next topic is still closed when it waits for this topic's self-check, and the way to it */}
+        {nextSelfLocked && (
+          <p className="flex flex-wrap items-center justify-end gap-2 text-xs font-bold text-amber-800 dark:text-amber-300">
+            <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden />
+            {mode === 'mn'
+              ? `«Дараагийн сэдэв» энэ сэдвийн зорилго, түлхүүр үгийг бүгдийг үнэлсний дараа нээгдэнэ (${ratedCount}).`
+              : `Next topic opens once every objective and key word of this topic is rated (${ratedCount}).`}
+            <button
+              type="button"
+              onClick={goRate}
+              className="rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:border-amber-600 dark:bg-slate-900 dark:text-amber-200"
+            >
+              {mode === 'mn' ? 'Үнэлэх →' : 'Rate them →'}
+            </button>
+          </p>
+        )}
         </div>
         )}
       </div>
