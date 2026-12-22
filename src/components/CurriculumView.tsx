@@ -42,7 +42,7 @@ const writeFlag = (key: string) => {
 import { ALEVEL_CHAPTERS } from '../data/alevelCurriculum';
 import { alevelCourse, chapterLevel, visibleChapters } from '../data/alevelSyllabus';
 import { LevelBadge } from './LevelBadge';
-import { InteractiveChapterOne, QuickCheck, readScores as readStatesScores } from './InteractiveChapterOne';
+import { InteractiveChapterOne, openLesson, QuickCheck, readScores as readStatesScores } from './InteractiveChapterOne';
 import { useStudyTime } from '../lib/studyTime';
 import { PROGRESS_RESTORED } from '../lib/progressRestore';
 import { ElectronFlowLab } from './ElectronFlowLab';
@@ -1438,14 +1438,43 @@ export const CurriculumView: React.FC = () => {
                     </button>
                   ))}
                 </div>
-                {waiting.length > 0 && (
-                  <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 pt-2">
-                    <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden />
-                    {mode === 'mn'
-                      ? `${waiting.map(p => `«${p.mn}»`).join(', ')} хэсэг энэ бүлгийн хичээлүүдийг дуусгасны дараа нээгдэнэ.`
-                      : `${waiting.map(p => p.en).join(', ')} open once you finish this chapter’s lessons.`}
-                  </p>
-                )}
+                {waiting.length > 0 && (() => {
+                  // The lessons of the chapter not passed yet, each with its best score, and a button to the first one open
+                  const left = chapterLessons.filter(l => (l.scores()[l.id] ?? -1) <= UNLOCK_ABOVE);
+                  const next = left.find(l => lessonOpen(l.id));
+                  const scoreText = (l: LessonRef) => {
+                    const s = l.scores()[l.id];
+                    return s === undefined ? (mode === 'mn' ? 'хараахан өгөөгүй' : 'not taken yet') : mode === 'mn' ? `одоо ${s}%` : `${s}% so far`;
+                  };
+                  return (
+                    <div className="pt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                      <p className="flex items-start gap-1.5">
+                        <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden />
+                        <span>
+                          {mode === 'mn'
+                            ? `${waiting.map(p => `«${p.mn}»`).join(', ')} хэсэг энэ бүлгийн бүх хичээлийн гарах билетийг ${UNLOCK_ABOVE}%-иас дээш авсны дараа нээгдэнэ.`
+                            : `${waiting.map(p => p.en).join(', ')} open once every lesson of this chapter has an exit ticket above ${UNLOCK_ABOVE}%.`}
+                          {left.length > 0 && (
+                            <span className="font-bold text-amber-800 dark:text-amber-300">
+                              {' '}
+                              {mode === 'mn' ? 'Үлдсэн: ' : 'Still to pass: '}
+                              {left.map(l => (mode === 'mn' ? `${l.number}-р хичээл (${scoreText(l)})` : `lesson ${l.number} (${scoreText(l)})`)).join(', ')}.
+                            </span>
+                          )}
+                        </span>
+                      </p>
+                      {next && (
+                        <button
+                          type="button"
+                          onClick={() => openLesson(next.id)}
+                          className="ml-5 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:border-amber-600 dark:bg-slate-900 dark:text-amber-200"
+                        >
+                          {mode === 'mn' ? `${next.number}-р хичээл рүү →` : `Go to lesson ${next.number} →`}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
               </>
             );
           })()}

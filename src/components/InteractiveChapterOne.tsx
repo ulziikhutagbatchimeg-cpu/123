@@ -61,6 +61,9 @@ const UNLOCK_ABOVE = 60;
 
 // The quick check sits in step 3 (Explain); the steps after it open once every quick-check question is answered
 export const QUICK_BLOCK = 2;
+// Asks the lesson column to open one lesson (the lesson's id as the detail), from a button elsewhere on the page
+export const OPEN_LESSON = 'chem-open-lesson';
+export const openLesson = (lessonId: string) => window.dispatchEvent(new CustomEvent(OPEN_LESSON, { detail: lessonId }));
 // Done once every question has been answered, and it stays done when the student starts the quick check again
 export const readQuickDone = (lessonId: string, count: number): boolean => {
   if (count === 0) return true;
@@ -1224,6 +1227,18 @@ export const InteractiveChapterOne: React.FC<{
     setStepOpen(true);
     setNotice(null);
   };
+
+  // A button elsewhere on the page (the topic's locked parts) asks for one of these lessons: it opens, in view
+  useEffect(() => {
+    const go = (e: Event) => {
+      const index = STATES_LESSONS.findIndex(l => l.id === (e as CustomEvent<string>).detail);
+      if (index < 0 || !unlocked(index)) return;
+      chooseLesson(index);
+      containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener(OPEN_LESSON, go);
+    return () => window.removeEventListener(OPEN_LESSON, go);
+  });
 
   // Records the exit-ticket score. Above the unlock mark the next lesson is open; the student moves to it with the button
   // under the score, after the short reflection there (the guess beside the score, and why).

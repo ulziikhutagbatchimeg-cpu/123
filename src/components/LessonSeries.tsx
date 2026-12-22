@@ -32,6 +32,7 @@ import { StatesGlossary } from './StatesGlossary';
 import {
   Block,
   ExitTest,
+  OPEN_LESSON,
   PracticeSet,
   PredictionBox,
   predictionKey,
@@ -255,6 +256,20 @@ export const LessonSeries: React.FC<{
   };
   const exitOpen = free || gate.every(g => g.done);
 
+  // A button elsewhere on the page (the topic's locked parts) asks for one of this chapter's lessons: it opens, in view.
+  // The handler runs after this render, when chooseLesson below is defined.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const go = (e: Event) => {
+      const index = lessons.findIndex(l => l.id === (e as CustomEvent<string>).detail);
+      if (index < 0) return;
+      chooseLesson(index);
+      rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener(OPEN_LESSON, go);
+    return () => window.removeEventListener(OPEN_LESSON, go);
+  });
+
   // Every lesson of this chapter is Extended and the student is on the Core track: nothing to show
   if (lessons.length === 0) return null;
 
@@ -324,7 +339,7 @@ export const LessonSeries: React.FC<{
   };
 
   return (
-    <div className="space-y-5">
+    <div ref={rootRef} className="space-y-5">
       {celebrate > 0 && <LessonCelebration key={celebrate} mn={mn} />}
       <div className={CARD}>
         <div className="space-y-1">
