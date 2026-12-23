@@ -197,6 +197,69 @@ const classify = (row, ext) => {
   return 'problems';
 };
 
+// ---- the stage of the files the archive kept outside the stages ---------------------------------------------------------
+//
+// Besides its four stages (01–04), the archive has two folders: «05 Бэлтгэл, сорилго, ерөнхий материал» and «06 Шат
+// тодорхойгүй». The teacher asked for each of their files to go to one of the four stages. The place of each was set by
+// reading the files (2026-12-23), and the report gives the reason of each rule and how sure it is:
+// - The coded tests («Кодтой сорилго») are the online «Сорилго» of the Mongolian Chemistry Olympiad Committee, not a round
+//   of the olympiad. Its letter of 2022-10-13 gives it two stages. Stage 1 (1.1 and 1.2) is open to every pupil of the
+//   aimags and districts. Stage 2 (2.1 and 2.2) takes the pupils who scored above the average; 2.2 is held in Ulaanbaatar,
+//   and the first ten of each group go to the national round. So stage 1 goes with the district and aimag round, and
+//   stage 2 with the capital-city round below the national one. The letter after the code is the group: А is grades 8–9,
+//   Б grades 10–12.
+// - A guidance that covers several rounds goes to the first round it covers.
+// - The 2019 files come from the archive's «УХО 2019» folder, whose papers with a round on them are of the 30th national
+//   olympiad's third round. Practical tasks are set only in the third round (the guidance for rounds 2 and 3 of 2022–2023).
+const PREP = '05 Бэлтгэл, сорилго, ерөнхий материал/';
+const UNKNOWN = '06 Шат тодорхойгүй/';
+const DISTRICT = '01 Дүүрэг, аймаг';
+const CITY = '02 Нийслэл, хот';
+const NATIONAL = '03 Улс';
+
+// The stage (1 or 2) and the group of a coded test, from the first folder or file name after the year that carries a code
+const testCode = rel => {
+  for (const part of rel.slice(`${PREP}Кодтой сорилго/`.length).split('/').slice(1)) {
+    const m = part.match(/(?:УХО-22-|2022-2023 )([12])[.,]?\d?\s*([АAБB])/);
+    if (m) return { round: m[1], group: /[АA]/.test(m[2]) ? 'А бүлэг' : 'Б бүлэг' };
+  }
+  return null;
+};
+const isTest = round => rel => rel.startsWith(`${PREP}Кодтой сорилго/`) && testCode(rel)?.round === round;
+
+const PLACEMENT = [
+  { test: isTest('1'), to: DISTRICT, sure: 'medium', group: true, why: 'Сорилгын 1-р шат (1.1, 1.2): бүх аймаг, дүүргийн сурагчдад нээлттэй' },
+  { test: isTest('2'), to: CITY, sure: 'medium', group: true, why: 'Сорилгын 2-р шат (2.1, 2.2): шалгарсан сурагчид; 2.2-ын бүлэг бүрийн эхний 10 нь улсын даваанд орно' },
+  { test: rel => rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2023/`) && /сорилго/i.test(path.basename(rel)), to: DISTRICT, sure: 'medium', why: 'Сорилгын удирдамж: сорилго 1.1-ээс эхэлнэ' },
+  { test: rel => rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2023/`) && /juram|журам/i.test(path.basename(rel)), to: DISTRICT, sure: 'medium', why: 'Улсын төрөлжсөн олимпиадын ерөнхий удирдамж: сургууль, дүүргийн даваанаас эхэлнэ' },
+  { test: rel => rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2023/`) && /syllabus|силабус/i.test(path.basename(rel)), to: CITY, sure: 'medium', why: 'УХО-ын силабус: II давааны даалгавраас эхлэн мөрдөнө (2, 3-ын давааны удирдамжийн 4-р заалт)' },
+  { test: rel => rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2023/`), to: CITY, sure: 'medium', why: 'Сорилгын 2-р шатын зохион байгуулалтын зураг (хувийн мэдээлэлтэй)' },
+  { test: rel => rel.startsWith(`${PREP}Хот, улсын хамтарсан удирдамж/`), to: CITY, sure: 'medium', why: '2, 3-ын давааны удирдамж: II даваанаас эхэлнэ' },
+  { test: rel => rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2019/`) && PRIVATE_NAME.test(path.basename(rel)), to: NATIONAL, sure: 'weak', why: 'УХО 2019 хавтасны дүн: даваа нь заагдаагүй, хавтасны бусад дүн улсын давааных' },
+  { test: rel => rel.startsWith(`${PREP}12-р анги/2019/`) || rel.startsWith(`${PREP}Ерөнхий, бүртгэл, дүн/2019/`), to: NATIONAL, sure: 'medium', why: '2019 оны 12-р ангийн бэлтгэлийн цуврал: сорил туршилттай, сорил туршилт зөвхөн III даваанд байдаг' },
+  { test: rel => rel.startsWith(`${PREP}Олон улсын олимпиадын бэлтгэл/`), to: NATIONAL, sure: 'medium', why: 'Олон улсын олимпиадын бэлтгэл: улсын шатнаас дээш шат сайтад байхгүй' },
+  { test: rel => rel.startsWith(`${UNKNOWN}Багш/2019/`), to: NATIONAL, sure: 'strong', why: '«Улсын химийн XXX олимпиадын багш нарын сорил туршилтын тэмцээн», 2019.05.10: III даваа' },
+  { test: rel => rel.startsWith(`${UNKNOWN}12-р анги/2019/`), to: NATIONAL, sure: 'weak', why: 'УХО 2019 хавтас, III давааны «зэрэглэл»-ийн хэлбэртэй; толгойд нь даваа заагаагүй' },
+  { test: rel => rel.startsWith(`${UNKNOWN}Ерөнхий, бүртгэл, дүн/2019/`), to: NATIONAL, sure: 'weak', why: 'УХО 2019 хавтасны дүн: даваа нь заагдаагүй, хавтасны бусад дүн улсын давааных' }
+];
+const SURE_LABEL = { strong: 'тодорхой', medium: 'нотолгоотой', weak: 'нотолгоо сул: багш нягтална' };
+
+// The stage and category a file takes, and the rule that placed it (null for a file the archive already placed)
+const placeOf = row => {
+  const rel = row[C.path];
+  if (!rel.startsWith(PREP) && !rel.startsWith(UNKNOWN)) return { stage: row[C.stage], category: row[C.category], placement: null };
+  const rule = PLACEMENT.find(r => r.test(rel));
+  if (!rule) {
+    console.warn(`Шат тогтоогоогүй: ${rel}`);
+    return { stage: row[C.stage], category: row[C.category], placement: null };
+  }
+  return {
+    stage: rule.to,
+    category: rule.group ? testCode(rel).group : row[C.category],
+    placement: { from: row[C.stage], why: rule.why, sure: rule.sure }
+  };
+};
+
 // The problems a paper's text shows: the numbers of «N-р зэрэглэл» (the olympiad's own levels), else of «Бодлого N»,
 // «Даалгавар N» or «Problem N». A number counts once however often it is written.
 const problemNumbers = text => {
@@ -246,10 +309,12 @@ for (const row of part) {
   const reading = readable(read.text);
   const usable = role !== 'private' && (reading === 'mn' || reading === 'en');
   const found = usable ? problemNumbers(read.text) : { numbers: [], by: null };
+  const placed = placeOf(row);
   state.files[rel] = {
     path: rel,
-    stage: row[C.stage],
-    category: row[C.category],
+    stage: placed.stage,
+    category: placed.category,
+    placement: placed.placement,
     year: row[C.year],
     note: row[C.note],
     source: row[C.source],
@@ -359,8 +424,18 @@ const count = role => files.filter(f => f.role === role).length;
 // several grades whose pages are counted in each grade's packet
 const versionsMerged = packetRows.filter(p => !p.pictures).reduce((n, p) => n + p.files - 1, 0) + multiGradeOriginals.length;
 const needsCheck = files.filter(
-  f => f.role !== 'private' && f.role !== 'guidance' && (!f.hasText || /тодорхойгүй/.test(f.category) || /тодорхойгүй/.test(f.stage) || f.role === 'unsorted')
+  f =>
+    f.role !== 'private' &&
+    f.role !== 'guidance' &&
+    (!f.hasText || /тодорхойгүй/.test(f.category) || /тодорхойгүй/.test(f.stage) || f.role === 'unsorted' || f.placement?.sure === 'weak')
 );
+
+// The files placed in a stage by the rules above, by rule
+const placedFiles = files.filter(f => f.placement);
+const placedRules = [...new Set(placedFiles.map(f => f.placement.why))].map(why => {
+  const group = placedFiles.filter(f => f.placement.why === why);
+  return { why, from: [...new Set(group.map(f => f.placement.from))].join(', '), to: group[0].stage, sure: group[0].placement.sure, files: group.length };
+}).sort((a, b) => a.to.localeCompare(b.to) || b.files - a.files);
 
 const summary = {
   importedAt: new Date().toISOString(),
@@ -383,6 +458,8 @@ const summary = {
   versionsMerged,
   needsCheck: needsCheck.length,
   byStage: Object.fromEntries([...new Set(files.map(f => f.stage))].sort().map(s => [s, files.filter(f => f.stage === s).length])),
+  // Counts and reasons only: no file names
+  placed: { files: placedFiles.length, rules: placedRules.map(({ why, to, sure, files: n }) => ({ why, to, sure, files: n })) },
   byType: Object.fromEntries([...new Set(files.map(f => f.ext))].sort().map(e => [e, files.filter(f => f.ext === e).length]))
 };
 fs.writeFileSync(SUMMARY_FILE, JSON.stringify(summary, null, 2) + '\n', 'utf8');
@@ -409,6 +486,18 @@ const lines = [
   ...packetRows
     .sort((a, b) => a.key.localeCompare(b.key))
     .map(p => `| ${p.stage} | ${p.category} | ${p.year} | ${p.files} | ${p.problems || '—'} | ${p.hasSolutions ? 'байна' : '—'} | ${p.garbled ? 'текст нь хуучин фонтоор эвдэрсэн: уншиж оруулах' : p.pictures ? 'зураг хуудас: уншиж оруулах' : p.needsReading ? 'текстгүй скан: уншиж оруулах' : p.problems ? `«${p.numberedBy}»-ээр илэрсэн` : 'дугаар илрээгүй: нягтлах'} | ${p.paths.map(x => path.basename(x)).slice(0, 4).join('; ')}${p.paths.length > 4 ? ' …' : ''} |`),
+  '',
+  '## 05, 06 хавтаснаас шатанд оруулсан файл',
+  '',
+  `Нийт ${placedFiles.length} файл. Дүрэм бүрийн шалтгаан, хэр итгэлтэй нь:`,
+  '',
+  '| Шалтгаан | Хаанаас | Шат | Итгэл | Файл |',
+  '|---|---|---|---|---|',
+  ...placedRules.map(r => `| ${r.why} | ${r.from} | ${r.to} | ${SURE_LABEL[r.sure]} | ${r.files} |`),
+  '',
+  'Нотолгоо сул файлууд (багш нягтална):',
+  '',
+  ...placedFiles.filter(f => f.placement.sure === 'weak').map(f => `- ${f.path} → ${f.stage}`),
   '',
   '## Нягтлах шаардлагатай файл',
   '',

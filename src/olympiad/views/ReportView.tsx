@@ -2,7 +2,9 @@ import React from 'react';
 import { RECORD_STATUSES } from '../taxonomy';
 import { IMPORT_SUMMARY as S, PACKETS } from '../data/catalogue';
 import { allProblems } from '../bank';
-import { Panel } from '../ui';
+import { Fold, Panel } from '../ui';
+
+const SURE: Record<string, string> = { strong: 'тодорхой', medium: 'нотолгоотой', weak: 'нотолгоо сул: багш нягтална' };
 
 // The import report: the real counts of the last import of the archive, and the site's own bank, with the problems
 // imported, checked and ready for practice counted apart. Counts only: no file names, and nothing from the files with
@@ -82,6 +84,17 @@ export const ReportView: React.FC = () => {
           {Object.entries(S.byType).map(([k, v]) => <Row key={k} label={k} value={v} />)}
         </Panel>
       </div>
+
+      {S.placed && S.placed.files > 0 && (
+        <Fold
+          title="05, 06 хавтаснаас шатанд оруулсан файл"
+          summary={`${S.placed.files} файл: бэлтгэл, сорилго, ерөнхий материал ба шат тодорхойгүй файлыг уншиж шатанд нь оруулсан`}
+        >
+          {S.placed.rules.map(r => (
+            <Row key={r.why} label={r.why} note={`${r.to} · ${SURE[r.sure] ?? r.sure}`} value={r.files} />
+          ))}
+        </Fold>
+      )}
     </div>
   );
 };

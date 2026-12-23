@@ -185,5 +185,8 @@ export interface ImportSummary {
   versionsMerged: number; // files merged as versions of a packet (a PDF of a Word file, a copy split by grade)
   needsCheck: number; // files the teacher still has to check
   byStage: Record<string, number>;
+  // The files of the archive's folders 05 and 06 that the import placed in one of the four stages, by rule: the reason,
+  // the stage, how sure (strong, medium or weak) and the number of files
+  placed?: { files: number; rules: { why: string; to: string; sure: string; files: number }[] };
   byType: Record<string, number>;
 }
