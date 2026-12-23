@@ -13,6 +13,7 @@ export interface MenuOption<T extends string> {
   href?: string; // a link (the site's screens); without it the option calls onSelect
   dim?: boolean; // shown lighter: nothing behind it yet, though it can still be chosen
   lang?: string;
+  group?: string; // options of one kind sit together under a small heading; a new group starts with a line
 }
 
 export const Dropdown = <T extends string>({
@@ -90,8 +91,10 @@ export const Dropdown = <T extends string>({
           className={`absolute z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl ${place}`}
         >
           <ul className="space-y-0.5">
-            {options.map(o => {
+            {options.map((o, i) => {
               const selected = o.id === value;
+              const newGroup = i > 0 && o.group !== options[i - 1].group;
+              const head = (newGroup || i === 0) && o.group;
               const inner = (
                 <>
                   {o.icon && <span className="mt-0.5 shrink-0">{o.icon}</span>}
@@ -103,7 +106,8 @@ export const Dropdown = <T extends string>({
                 </>
               );
               return (
-                <li key={o.id || '_'}>
+                <li key={o.id || '_'} className={newGroup ? 'mt-1 border-t border-slate-100 pt-1' : undefined}>
+                  {head && <p className="px-3 pb-0.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{head}</p>}
                   {o.href ? (
                     <a href={o.href} onClick={() => setOpen(false)} aria-current={selected ? 'page' : undefined} className={row(selected, o.dim)}>
                       {inner}

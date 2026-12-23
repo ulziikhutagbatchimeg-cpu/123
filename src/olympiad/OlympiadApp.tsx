@@ -18,8 +18,8 @@ import { LangSwitch, tr, trShort, useLang } from './i18n';
 import { Dropdown } from './menu';
 
 // The olympiad site (/123/olympiad/): one bar with three folded menus: the four-level picker, the olympiad's own screens
-// (Миний бэлтгэл, Сэдэв ба бодлого, Томьёоны гарын авлага, Өмнөх олимпиад, Туршилтын даалгавар, Шалгалтын горим) and the
-// language.
+// in groups (Бэлтгэх: Сэдэв ба бодлого, Өмнөх олимпиад, Туршилтын даалгавар; Лавлах: Томьёоны гарын авлага; Шалгах, ахиц:
+// Шалгалтын горим, Миний бэлтгэл; the teacher's area) and the language.
 
 const DOTS: Record<LevelChoice, string> = { igcse: 'bg-emerald-500', as: 'bg-blue-500', a: 'bg-purple-500', olympiad: 'bg-amber-500' };
 
@@ -52,6 +52,7 @@ interface MenuItem {
   short: string;
   icon: React.ReactNode;
   match: string[];
+  group?: string;
 }
 
 export const OlympiadApp: React.FC = () => {
@@ -80,17 +81,30 @@ export const OlympiadApp: React.FC = () => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'mn';
   }, [screen, lang]);
 
-  const item = (id: string, mn: string, en: string, icon: React.ReactNode, match: string[]): MenuItem => ({ id, label: tr(mn, en), short: trShort(mn, en), icon, match });
+  // The screens in the order a student uses them: practise (topics, past papers, practical tasks), look up a formula, then
+  // test yourself and see your progress. The teacher's area comes last, for the teacher alone.
+  const item = (id: string, mn: string, en: string, icon: React.ReactNode, match: string[], group?: string): MenuItem => ({
+    id,
+    label: tr(mn, en),
+    short: trShort(mn, en),
+    icon,
+    match,
+    group
+  });
   const icon = 'h-4 w-4';
+  const practise = tr('Бэлтгэх', 'Practise');
+  const lookUp = tr('Лавлах', 'Look up');
+  const check = tr('Шалгах, ахиц', 'Test and progress');
+  const teaching = tr('Багш', 'Teacher');
   const menu: MenuItem[] = [
     item('', 'Нүүр', 'Home', <Home className={icon} aria-hidden="true" />, ['']),
-    item('prep', 'Миний бэлтгэл', 'My preparation', <TrendingUp className={icon} aria-hidden="true" />, ['prep']),
-    item('topics', 'Сэдэв ба бодлого', 'Topics and problems', <Library className={icon} aria-hidden="true" />, ['topics', 'topic', 'problem']),
-    item('guide', 'Томьёоны гарын авлага', 'Formula guide', <Sigma className={icon} aria-hidden="true" />, ['guide']),
-    item('past', 'Өмнөх олимпиад', 'Past olympiads', <ListChecks className={icon} aria-hidden="true" />, ['past']),
-    item('practical', 'Туршилтын даалгавар', 'Practical tasks', <FlaskConical className={icon} aria-hidden="true" />, ['practical']),
-    item('exam', 'Шалгалтын горим', 'Exam mode', <Timer className={icon} aria-hidden="true" />, ['exam']),
-    ...(teacher ? [item('teacher', 'Багш', 'Teacher', <Users className={icon} aria-hidden="true" />, ['teacher', 'report'])] : [])
+    item('topics', 'Сэдэв ба бодлого', 'Topics and problems', <Library className={icon} aria-hidden="true" />, ['topics', 'topic', 'problem'], practise),
+    item('past', 'Өмнөх олимпиад', 'Past olympiads', <ListChecks className={icon} aria-hidden="true" />, ['past'], practise),
+    item('practical', 'Туршилтын даалгавар', 'Practical tasks', <FlaskConical className={icon} aria-hidden="true" />, ['practical'], practise),
+    item('guide', 'Томьёоны гарын авлага', 'Formula guide', <Sigma className={icon} aria-hidden="true" />, ['guide'], lookUp),
+    item('exam', 'Шалгалтын горим', 'Exam mode', <Timer className={icon} aria-hidden="true" />, ['exam'], check),
+    item('prep', 'Миний бэлтгэл', 'My preparation', <TrendingUp className={icon} aria-hidden="true" />, ['prep'], check),
+    ...(teacher ? [item('teacher', 'Багшийн хэсэг', 'Teacher area', <Users className={icon} aria-hidden="true" />, ['teacher', 'report'], teaching)] : [])
   ];
   const active = menu.find(m => m.match.includes(screen)) ?? menu[0];
 
@@ -155,7 +169,7 @@ export const OlympiadApp: React.FC = () => {
                   <span className="hidden whitespace-nowrap sm:inline">{active.short}</span>
                 </>
               }
-              options={menu.map(m => ({ id: m.id, href: href(m.id), icon: m.icon, label: m.label }))}
+              options={menu.map(m => ({ id: m.id, href: href(m.id), icon: m.icon, label: m.label, group: m.group }))}
             />
           </nav>
           <span className="flex-1" />
@@ -171,10 +185,13 @@ export const OlympiadApp: React.FC = () => {
           <span>
             <span className="font-bold text-slate-800">{tr('Химийн олимпиадын бэлтгэл', 'Chemistry Olympiad preparation')}</span> · Cambridge Chemistry 0620 · 9701 Study Hub
           </span>
-          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <a href={href('report')} className="hover:text-slate-900">{tr('Импортын тайлан', 'Import report')}</a>
-            <a href={href('teacher')} className="hover:text-slate-900">{tr('Багшийн хэсэг', 'Teacher area')}</a>
-          </span>
+          {/* The teacher has the teacher area in the menu, and the report inside it: the footer leaves them out then */}
+          {!teacher && (
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <a href={href('report')} className="hover:text-slate-900">{tr('Импортын тайлан', 'Import report')}</a>
+              <a href={href('teacher')} className="hover:text-slate-900">{tr('Багшийн хэсэг', 'Teacher area')}</a>
+            </span>
+          )}
         </div>
       </footer>
     </div>
