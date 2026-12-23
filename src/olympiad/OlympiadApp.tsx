@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ClipboardCheck, FlaskConical, Home, Library, ListChecks, Timer, TrendingUp, Users } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { ClipboardCheck, FlaskConical, Home, Library, ListChecks, Sigma, Timer, TrendingUp, Users } from 'lucide-react';
 import { LEVEL_CHOICES, cambridgeUrl, type LevelChoice } from '../lib/levelSites';
 import { isTeacher, useAuthUser } from '../lib/cloud';
 import { useRoute, href } from './router';
@@ -13,75 +13,43 @@ import { ProblemView } from './views/ProblemView';
 import { TopicLessonView } from './views/TopicLessonView';
 import { TeacherView } from './views/TeacherView';
 import { ReportView } from './views/ReportView';
-import { LangSwitch, getLang, tr, useLang } from './i18n';
+import { GuideView } from './views/GuideView';
+import { LangSwitch, tr, trShort, useLang } from './i18n';
+import { Dropdown } from './menu';
 
-// The olympiad site (/123/olympiad/): the same bar as the Study Hub, with the four-level picker, and the olympiad's own
-// menu under it: Миний бэлтгэл, Сэдэв ба бодлого, Өмнөх олимпиад, Туршилтын даалгавар, Шалгалтын горим.
+// The olympiad site (/123/olympiad/): one bar with three folded menus: the four-level picker, the olympiad's own screens
+// (Миний бэлтгэл, Сэдэв ба бодлого, Томьёоны гарын авлага, Өмнөх олимпиад, Туршилтын даалгавар, Шалгалтын горим) and the
+// language.
 
 const DOTS: Record<LevelChoice, string> = { igcse: 'bg-emerald-500', as: 'bg-blue-500', a: 'bg-purple-500', olympiad: 'bg-amber-500' };
 
 // The four levels. The olympiad is on screen; the three Cambridge courses open their own sites.
-const LevelPicker: React.FC = () => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, [open]);
-  return (
-    <div className="relative inline-block" ref={ref}>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        aria-haspopup="true"
-        className="flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900"
-      >
-        {/* The picker keeps one short name: Mongolian, or English alone */}
-        <span className="whitespace-nowrap">{getLang() === 'en' ? 'Chemistry Olympiad' : 'Химийн олимпиад'}</span>
-        <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="absolute left-0 z-50 mt-2 w-60 space-y-1 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-          {LEVEL_CHOICES.map((c, i) =>
-            c.id === 'olympiad' ? (
-              <a
-                key={c.id}
-                href={href('')}
-                onClick={() => setOpen(false)}
-                aria-current="page"
-                className="flex w-full items-center gap-2.5 rounded-xl bg-amber-500 px-3 py-2.5 text-sm font-bold text-white"
-              >
-                <span className="h-2.5 w-2.5 rounded-full bg-white" />
-                <span className="text-xs opacity-80">{i + 1}.</span>
-                {tr(c.label, 'Chemistry Olympiad')}
-              </a>
-            ) : (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => {
-                  window.location.href = cambridgeUrl(c.id as Exclude<LevelChoice, 'olympiad'>);
-                }}
-                className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-slate-700 hover:bg-slate-100"
-              >
-                <span className={`h-2.5 w-2.5 rounded-full ${DOTS[c.id]}`} />
-                <span className="text-xs opacity-70">{i + 1}.</span>
-                {c.label}
-              </button>
-            )
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
+const LevelPicker: React.FC = () => (
+  <Dropdown<LevelChoice>
+    ariaLabel={tr('Түвшин сонгох', 'Choose the level')}
+    value="olympiad"
+    width="w-60"
+    buttonClass="flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-900 hover:border-amber-400"
+    button={
+      // The picker keeps one short name: Mongolian, or English alone; a phone shows the shortest
+      <span className="whitespace-nowrap">
+        <span className="sm:hidden">{trShort('Олимпиад', 'Olympiad')}</span>
+        <span className="hidden sm:inline">{trShort('Химийн олимпиад', 'Chemistry Olympiad')}</span>
+      </span>
+    }
+    options={LEVEL_CHOICES.map((c, i) => ({
+      id: c.id,
+      href: c.id === 'olympiad' ? href('') : cambridgeUrl(c.id as Exclude<LevelChoice, 'olympiad'>),
+      icon: <span className={`mt-1 block h-2.5 w-2.5 rounded-full ${c.id === 'olympiad' ? 'bg-white' : DOTS[c.id]}`} />,
+      label: `${i + 1}. ${c.id === 'olympiad' ? tr(c.label, 'Chemistry Olympiad') : c.label}`
+    }))}
+  />
+);
 
 interface MenuItem {
   id: string;
   label: string;
+  short: string;
   icon: React.ReactNode;
   match: string[];
 }
@@ -101,6 +69,7 @@ export const OlympiadApp: React.FC = () => {
       topics: tr('Сэдэв ба бодлого', 'Topics and problems'),
       topic: tr('Сэдэв', 'Topic'),
       past: tr('Өмнөх олимпиад', 'Past olympiads'),
+      guide: tr('Томьёоны гарын авлага', 'Formula guide'),
       practical: tr('Туршилтын даалгавар', 'Practical tasks'),
       exam: tr('Шалгалтын горим', 'Exam mode'),
       problem: tr('Бодлого', 'Problem'),
@@ -111,15 +80,19 @@ export const OlympiadApp: React.FC = () => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'mn';
   }, [screen, lang]);
 
+  const item = (id: string, mn: string, en: string, icon: React.ReactNode, match: string[]): MenuItem => ({ id, label: tr(mn, en), short: trShort(mn, en), icon, match });
+  const icon = 'h-4 w-4';
   const menu: MenuItem[] = [
-    { id: '', label: tr('Нүүр', 'Home'), icon: <Home className="h-4 w-4" aria-hidden="true" />, match: [''] },
-    { id: 'prep', label: tr('Миний бэлтгэл', 'My preparation'), icon: <TrendingUp className="h-4 w-4" aria-hidden="true" />, match: ['prep'] },
-    { id: 'topics', label: tr('Сэдэв ба бодлого', 'Topics and problems'), icon: <Library className="h-4 w-4" aria-hidden="true" />, match: ['topics', 'topic', 'problem'] },
-    { id: 'past', label: tr('Өмнөх олимпиад', 'Past olympiads'), icon: <ListChecks className="h-4 w-4" aria-hidden="true" />, match: ['past'] },
-    { id: 'practical', label: tr('Туршилтын даалгавар', 'Practical tasks'), icon: <FlaskConical className="h-4 w-4" aria-hidden="true" />, match: ['practical'] },
-    { id: 'exam', label: tr('Шалгалтын горим', 'Exam mode'), icon: <Timer className="h-4 w-4" aria-hidden="true" />, match: ['exam'] },
-    ...(teacher ? [{ id: 'teacher', label: tr('Багш', 'Teacher'), icon: <Users className="h-4 w-4" aria-hidden="true" />, match: ['teacher', 'report'] }] : [])
+    item('', 'Нүүр', 'Home', <Home className={icon} aria-hidden="true" />, ['']),
+    item('prep', 'Миний бэлтгэл', 'My preparation', <TrendingUp className={icon} aria-hidden="true" />, ['prep']),
+    item('topics', 'Сэдэв ба бодлого', 'Topics and problems', <Library className={icon} aria-hidden="true" />, ['topics', 'topic', 'problem']),
+    item('guide', 'Томьёоны гарын авлага', 'Formula guide', <Sigma className={icon} aria-hidden="true" />, ['guide']),
+    item('past', 'Өмнөх олимпиад', 'Past olympiads', <ListChecks className={icon} aria-hidden="true" />, ['past']),
+    item('practical', 'Туршилтын даалгавар', 'Practical tasks', <FlaskConical className={icon} aria-hidden="true" />, ['practical']),
+    item('exam', 'Шалгалтын горим', 'Exam mode', <Timer className={icon} aria-hidden="true" />, ['exam']),
+    ...(teacher ? [item('teacher', 'Багш', 'Teacher', <Users className={icon} aria-hidden="true" />, ['teacher', 'report'])] : [])
   ];
+  const active = menu.find(m => m.match.includes(screen)) ?? menu[0];
 
   let body: React.ReactNode;
   switch (screen) {
@@ -134,6 +107,9 @@ export const OlympiadApp: React.FC = () => {
       break;
     case 'past':
       body = <PastView route={route} />;
+      break;
+    case 'guide':
+      body = <GuideView route={route} />;
       break;
     case 'practical':
       body = <PracticalView />;
@@ -166,29 +142,24 @@ export const OlympiadApp: React.FC = () => {
             <span className="hidden text-base font-bold tracking-tight sm:inline">Chemistry Study Hub</span>
           </a>
           <LevelPicker />
-          <span className="-ml-2 flex-1 sm:-ml-3" />
-          <LangSwitch />
-        </div>
-        {/* The olympiad's menu: one row, which scrolls sideways on a phone */}
-        <div className="border-t border-slate-100">
-          <nav aria-label={tr('Олимпиадын цэс', 'Olympiad menu')} className="mx-auto flex max-w-[1600px] overflow-x-auto px-1 sm:px-4">
-            {menu.map(m => {
-              const active = m.match.includes(screen);
-              return (
-                <a
-                  key={m.id || 'home'}
-                  href={href(m.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex shrink-0 flex-col items-center justify-center gap-0.5 border-b-2 px-3 py-2 text-[11px] font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
-                    active ? 'border-amber-500 text-amber-800' : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                  }`}
-                >
-                  {m.icon}
-                  <span className="whitespace-nowrap">{m.label}</span>
-                </a>
-              );
-            })}
+          {/* The olympiad's menu, folded to the screen on show: a phone shows its icon alone */}
+          <nav aria-label={tr('Олимпиадын цэс', 'Olympiad menu')}>
+            <Dropdown<string>
+              ariaLabel={`${tr('Цэс', 'Menu')}: ${active.label}`}
+              value={active.id}
+              width="w-72"
+              buttonClass="flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:border-slate-400 sm:text-sm"
+              button={
+                <>
+                  <span className="text-amber-700">{active.icon}</span>
+                  <span className="hidden whitespace-nowrap sm:inline">{active.short}</span>
+                </>
+              }
+              options={menu.map(m => ({ id: m.id, href: href(m.id), icon: m.icon, label: m.label }))}
+            />
           </nav>
+          <span className="flex-1" />
+          <LangSwitch />
         </div>
       </header>
 

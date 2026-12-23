@@ -1,4 +1,6 @@
 import React, { useSyncExternalStore } from 'react';
+import { Languages } from 'lucide-react';
+import { Dropdown } from './menu';
 
 // The olympiad site's language: Монгол, English, or both together («Холимог»: the Mongolian text with the English after it).
 // It changes the site's own words: menus, headings, buttons, notes and the names of grades, stages, topics and kinds. A
@@ -70,23 +72,34 @@ export const T: React.FC<{ mn: React.ReactNode; en: React.ReactNode; block?: boo
   );
 };
 
-// The three-way switch in the header
+// A short label for a button that has little room: the Mongolian one, or the English one alone. Mixed does not add the
+// English here; the list the button opens shows both.
+export const trShort = (mn: string, en: string): string => (current === 'en' ? en : mn);
+
+const LANG_NOTES: Record<Lang, string> = {
+  mn: 'Сайтын бүх үг монголоор',
+  en: 'The site’s words in English',
+  mixed: 'Монгол үгийн араас англи нь · Mongolian with the English after it'
+};
+
+// The language menu in the header: folded to the language chosen, with the three to choose from
 export const LangSwitch: React.FC = () => {
   const lang = useLang();
+  const now = LANGS.find(l => l.id === lang) ?? LANGS[0];
   return (
-    <div role="group" aria-label="Хэл · Language" className="flex shrink-0 overflow-hidden rounded-full border border-slate-300 bg-white text-[11px] font-bold">
-      {LANGS.map(l => (
-        <button
-          key={l.id}
-          type="button"
-          onClick={() => setLang(l.id)}
-          aria-pressed={lang === l.id}
-          title={l.label}
-          className={`px-1.5 py-1 transition-colors sm:px-2.5 ${lang === l.id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
-        >
-          {l.short}
-        </button>
-      ))}
-    </div>
+    <Dropdown<Lang>
+      ariaLabel="Хэл · Language"
+      align="right"
+      width="w-60"
+      value={lang}
+      onSelect={setLang}
+      button={
+        <>
+          <Languages className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="whitespace-nowrap">{now.short}</span>
+        </>
+      }
+      options={LANGS.map(l => ({ id: l.id, label: `${l.short} · ${l.label}`, note: LANG_NOTES[l.id] }))}
+    />
   );
 };

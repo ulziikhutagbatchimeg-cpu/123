@@ -9,7 +9,7 @@ import { SOURCE_FILES } from '../data/catalogue';
 import { href } from '../router';
 import { T, getLang, tr } from '../i18n';
 import type { Problem, ProblemPart } from '../types';
-import { BaseLinks, BookList, Chem, Chip, DataTable, Empty, Fold, Panel, SourceLine, ZoomImage, openBase, useProblemProgress } from '../ui';
+import { BaseLinks, BookList, Chem, Chip, DataTable, Empty, Fold, GuideLinks, Panel, SourceLine, ZoomImage, openBase, useProblemProgress } from '../ui';
 
 // One problem: the statement first, the answer begun kept as it is typed, the help opened in its order (Санамж 1, Санамж 2,
 // Алхамчилсан бодолт, Түгээмэл алдаа, Шалгалтын зөвлөмж), the student's own status and mistakes, and the way to the base
@@ -286,6 +286,7 @@ export const ProblemView: React.FC<{ id: string }> = ({ id }) => {
             <span className="text-slate-500"> ({tr(`сайтын түвшин «${labelOf(LEVELS, problem.level)}»-аас тусдаа`, `apart from the site's level «${labelOf(LEVELS, problem.level)}»`)})</span>
           </p>
         )}
+        <GuideLinks topics={[problem.topic, ...problem.extraTopics]} />
       </header>
 
       {problem.status !== 'ready' && (

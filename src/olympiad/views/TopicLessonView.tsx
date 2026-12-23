@@ -6,7 +6,7 @@ import { filterProblems, lessonFor, openProblems, problemById } from '../bank';
 import { href } from '../router';
 import { T, getLang, tr } from '../i18n';
 import type { Problem } from '../types';
-import { BaseLinks, BookList, Chem, Empty, Fold, Panel, ProblemCard, SelfStatusChip } from '../ui';
+import { BaseLinks, BookList, Chem, Empty, Fold, GuideLinks, Panel, ProblemCard, SelfStatusChip } from '../ui';
 
 const PAGE = 12;
 
@@ -54,6 +54,7 @@ export const TopicLessonView: React.FC<{ topicId: string }> = ({ topicId }) => {
       <div className="space-y-5">
         {back}
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{nameOf(topic)}</h1>
+        <GuideLinks topics={[topic.id]} />
         <Empty>{tr('Энэ сэдвийн бэлтгэлийн хичээл бэлтгэгдэж байна. Доорх бодлогоор бэлтгэж болно.', 'The lesson for this topic is being prepared. You can practise with the problems below.')}</Empty>
         {inTopic.length > 0 ? more(inTopic) : <p className="text-sm text-slate-600">{tr('Энэ сэдвийн бодлого одоогоор алга.', 'No problems on this topic yet.')}</p>}
       </div>
@@ -80,6 +81,9 @@ export const TopicLessonView: React.FC<{ topicId: string }> = ({ topicId }) => {
         <p className="text-xs font-bold uppercase tracking-wider text-amber-700">{tr('Сэдвийн хичээл', 'Topic lesson')}</p>
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">{nameOf(topic)}</h1>
         {getLang() === 'en' && <p className="mt-1 text-xs text-slate-500">The lesson is written in Mongolian.</p>}
+        <div className="mt-2">
+          <GuideLinks topics={[topic.id]} />
+        </div>
       </header>
 
       <Panel className="space-y-2">

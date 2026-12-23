@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ExternalLink, X, ZoomIn } from 'lucide-react';
+import { ChevronDown, ExternalLink, Sigma, X, ZoomIn } from 'lucide-react';
 import { formatChemText } from '../components/common/ChemText';
 import { cambridgeUrl, saveOlympiadReturn } from '../lib/levelSites';
-import { BOOKS, BOOKS_EN, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, labelOf, nameOf, type SelfStatus } from './taxonomy';
+import { BOOKS, BOOKS_EN, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, labelOf, nameOf, type SelfStatus, type TopicId } from './taxonomy';
+import { guideSectionsFor } from './data/guide';
 import { getLang, tr } from './i18n';
 import type { BaseLink, BookRef, Problem } from './types';
 import { SOURCE_FILES } from './data/catalogue';
@@ -222,6 +223,23 @@ export const FilterSelect: React.FC<{
     </select>
   </label>
 );
+
+// The formula guide's sections for these topics, as one line of links: from a problem or a topic lesson
+export const GuideLinks: React.FC<{ topics: TopicId[] }> = ({ topics }) => {
+  const sections = guideSectionsFor(topics);
+  if (!sections.length) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700">
+      <Sigma className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+      <span className="font-semibold">{tr('Томьёоны гарын авлага', 'Formula guide')}:</span>
+      {sections.map(s => (
+        <a key={s.id} href={href('guide', { t: s.id })} className="font-semibold text-amber-800 underline hover:text-amber-950">
+          {tr(s.name.mn, s.name.en)}
+        </a>
+      ))}
+    </p>
+  );
+};
 
 export const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
   <div className={`rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm ${className ?? ''}`}>{children}</div>
