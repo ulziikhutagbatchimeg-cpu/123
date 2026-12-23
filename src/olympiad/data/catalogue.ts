@@ -1,6 +1,7 @@
 import type { CategoryId } from '../taxonomy';
 import type { ExamPacket, ImportSummary, Problem, SourceFile, TopicLesson } from '../types';
 import summary from './importSummary.json';
+import { ARCHIVE_PACKETS, ARCHIVE_PROBLEMS } from './archive';
 
 // The olympiad bank. An archive problem keeps its source file, year, stage, category, page and number, and its text as the
 // source gives it. A problem written for the site is marked origin 'practice' («Нэмэлт дадлага») and says so wherever it is
@@ -69,7 +70,7 @@ const G_PER_MOL = { unit: 'г/моль', unitAlternatives: ['г·моль-1', 'g
 // so grade 11 and up. The groups А and Б are left out, as their grades are not known.
 const PRACTICE_GRADES_EQUILIBRIUM: CategoryId[] = ['g11', 'g12', 'teacher', 'university', 'college-student', 'college-teacher'];
 
-export const PROBLEMS: Problem[] = [
+const HAND_PROBLEMS: Problem[] = [
   {
     ...UHO32,
     id: 'uho32-ii-g11-1',
@@ -482,7 +483,7 @@ export const PROBLEMS: Problem[] = [
   }
 ];
 
-export const PACKETS: ExamPacket[] = [
+const HAND_PACKETS: ExamPacket[] = [
   {
     id: 'uho32-ii-g11',
     year: 2023,
@@ -498,6 +499,10 @@ export const PACKETS: ExamPacket[] = [
     totalPoints: 20
   }
 ];
+
+// The problems read and written on the site by hand come first, then those cut from the archive's text (data/archive.ts)
+export const PROBLEMS: Problem[] = [...HAND_PROBLEMS, ...ARCHIVE_PROBLEMS];
+export const PACKETS: ExamPacket[] = [...HAND_PACKETS, ...ARCHIVE_PACKETS];
 
 export const LESSONS: TopicLesson[] = [
   {

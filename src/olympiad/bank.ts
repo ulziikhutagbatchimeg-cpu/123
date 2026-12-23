@@ -19,15 +19,26 @@ export const allProblems = (): Problem[] => {
   return PROBLEMS.map(p => (overrides[p.id] ? { ...p, ...overrides[p.id] } : p));
 };
 
-// The problems a student practises with and the exam mode uses: only the ones checked for use
+// The problems the exam mode uses and the topic lessons build on: only the ones checked for use
 export const readyProblems = (): Problem[] => allProblems().filter(p => p.status === 'ready');
+
+// The problems a student can open: the ready ones, and those still to be checked by the teacher, which say so on their page
+// (most are cut from the archive's text: data/archive.ts). A record with only its source registered stays hidden, and so
+// does a problem the teacher sets back to it. The ready ones come first.
+export const openProblems = (): Problem[] => {
+  const all = allProblems().filter(p => p.status !== 'registered');
+  return [...all.filter(p => p.status === 'ready'), ...all.filter(p => p.status !== 'ready')];
+};
+
+// The language of a problem's text: an imported paper's own, else Mongolian
+export const problemLang = (p: Problem): 'mn' | 'en' => p.imported?.lang ?? 'mn';
 
 export const problemById = (id: string): Problem | undefined => allProblems().find(p => p.id === id);
 
 export const matchesText = (p: Problem, q: string): boolean => {
   const needle = q.trim().toLowerCase();
   if (!needle) return true;
-  return [p.title, ...p.statement, ...(p.data ?? []), ...p.parts.map(x => x.prompt)].some(s => s.toLowerCase().includes(needle));
+  return [p.title, ...p.statement, ...(p.data ?? []), ...(p.options ?? []), ...p.parts.map(x => x.prompt)].some(s => s.toLowerCase().includes(needle));
 };
 
 // The problems that pass every filter set. A group (А, Б) matches a grade only when the source confirms the grade. A site
@@ -44,6 +55,7 @@ export const filterProblems = (list: Problem[], f: Filters): Problem[] =>
       (!f.year || String(p.year ?? '') === f.year) &&
       (!f.level || p.level === f.level) &&
       (!f.skill || p.skills.includes(f.skill as never)) &&
+      (!f.lang || problemLang(p) === f.lang) &&
       matchesText(p, f.q ?? '')
     );
   });

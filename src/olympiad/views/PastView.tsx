@@ -1,12 +1,15 @@
 import React from 'react';
-import { CATEGORIES, STAGES, labelOf, type CategoryId, type StageId } from '../taxonomy';
+import { CATEGORIES, STAGES, labelOf, nameOf, type CategoryId, type StageId } from '../taxonomy';
 import { PACKETS, IMPORT_SUMMARY } from '../data/catalogue';
+import { ARCHIVE_SUMMARY } from '../data/archive';
 import { packetProblems, sortedPackets } from '../bank';
 import { href, replaceParams, type Route } from '../router';
+import { T, tr } from '../i18n';
 import { Chem, Chip, Empty, FilterSelect, Fold, Panel } from '../ui';
 
-// Өмнөх олимпиад: the exam packets in the order stage → grade or category → year, each with its source time and points, the
-// problems ready for practice, and a start in the exam mode. Packets still being read in are counted, not listed.
+// Өмнөх олимпиад: the exam packets in the order stage → grade or category → year, each with its source time and points and
+// every problem a student can open. The papers cut from the archive's text say so. Packets that are scans or pictures are
+// counted, not listed.
 export const PastView: React.FC<{ route: Route }> = ({ route }) => {
   const stage = route.params.get('stage') ?? '';
   const category = route.params.get('category') ?? '';
@@ -16,7 +19,7 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
   const list = sortedPackets(PACKETS).filter(
     k => (!stage || k.stage === stage) && (!category || k.category === category) && (!year || String(k.year) === year)
   );
-  const years = [...new Set(PACKETS.map(k => k.year))].sort((a, b) => b - a);
+  const years = [...new Set(PACKETS.map(k => k.year).filter(Boolean))].sort((a, b) => b - a);
 
   // Grouped: stage, then grade or category
   const groups: { stage: StageId; category: CategoryId; items: typeof list }[] = [];
@@ -29,25 +32,31 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Өмнөх олимпиад</h1>
-        <p className="mt-1 text-sm text-slate-700">Шат → анги, ангилал → он гэсэн дарааллаар. Багц бүр эх баримтын хугацаа, оноотой.</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900"><T mn="Өмнөх олимпиад" en="Past olympiads" /></h1>
+        <p className="mt-1 text-sm text-slate-700">
+          <T
+            block
+            mn="Шат → анги, ангилал → он гэсэн дарааллаар. Багц бүр эх баримтын хугацаа, оноотой."
+            en="In the order stage → grade or category → year. Each paper with its own time and points."
+          />
+        </p>
       </header>
 
       <Panel>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <FilterSelect label="Шат" value={stage} onChange={v => set({ stage: v })} options={STAGES.map(s => ({ id: s.id, label: s.label, count: PACKETS.filter(k => k.stage === s.id).length }))} />
-          <FilterSelect label="Анги, ангилал" value={category} onChange={v => set({ category: v })} options={CATEGORIES.map(c => ({ id: c.id, label: c.label, count: PACKETS.filter(k => k.category === c.id).length }))} />
-          <FilterSelect label="Он" value={year} onChange={v => set({ year: v })} options={years.map(y => ({ id: String(y), label: String(y), count: PACKETS.filter(k => k.year === y).length }))} />
+          <FilterSelect label={tr('Шат', 'Stage')} value={stage} onChange={v => set({ stage: v })} options={STAGES.map(s => ({ id: s.id, label: nameOf(s), count: PACKETS.filter(k => k.stage === s.id).length }))} />
+          <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={category} onChange={v => set({ category: v })} options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: PACKETS.filter(k => k.category === c.id).length }))} />
+          <FilterSelect label={tr('Он', 'Year')} value={year} onChange={v => set({ year: v })} options={years.map(y => ({ id: String(y), label: String(y), count: PACKETS.filter(k => k.year === y).length }))} />
         </div>
       </Panel>
 
       {groups.length === 0 ? (
         <Empty>
-          <p className="font-semibold">Энэ сонголтоор сайтад оруулсан багц алга.</p>
+          <p className="font-semibold">{tr('Энэ сонголтоор сайтад оруулсан багц алга.', 'No paper on the site for this choice.')}</p>
           <ul className="mt-2 space-y-1">
-            {stage && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ stage: '' })}>«Шат»-ыг арилгах</button></li>}
-            {category && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ category: '' })}>«Анги, ангилал»-ыг арилгах</button></li>}
-            {year && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ year: '' })}>«Он»-ыг арилгах</button></li>}
+            {stage && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ stage: '' })}>{tr('«Шат»-ыг арилгах', 'Remove «Stage»')}</button></li>}
+            {category && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ category: '' })}>{tr('«Анги, ангилал»-ыг арилгах', 'Remove «Grade or category»')}</button></li>}
+            {year && <li><button type="button" className="font-semibold text-amber-800 underline" onClick={() => set({ year: '' })}>{tr('«Он»-ыг арилгах', 'Remove «Year»')}</button></li>}
           </ul>
         </Empty>
       ) : (
@@ -59,33 +68,51 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
             {g.items.map(k => {
               const problems = packetProblems(k);
               const ready = problems.filter(p => p.status === 'ready');
+              const choice = problems.filter(p => p.imported?.choice).length;
+              const count =
+                choice === problems.length
+                  ? tr(`${choice} сонгох асуулт`, `${choice} multiple-choice questions`)
+                  : tr(`${problems.length} бодлого`, `${problems.length} problems`);
               return (
                 <Fold
                   key={k.id}
-                  title={`${k.year} · ${k.title}`}
-                  summary={`${problems.length} бодлого, ${ready.length} нь дасгалд бэлэн${k.minutes ? ` · ${k.minutes} минут` : ''}${k.totalPoints ? ` · ${k.totalPoints} оноо` : ''}`}
+                  title={`${k.year || '—'} · ${k.title}`}
+                  summary={[
+                    count,
+                    ready.length ? tr(`${ready.length} нь багш баталсан`, `${ready.length} checked by the teacher`) : k.imported ? tr('автоматаар уншсан', 'read automatically') : '',
+                    k.minutes ? tr(`${k.minutes} минут`, `${k.minutes} minutes`) : '',
+                    k.totalPoints ? tr(`${k.totalPoints} оноо`, `${k.totalPoints} points`) : ''
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 >
                   <div className="flex flex-wrap gap-1.5">
-                    {k.stageOriginal && <Chip>Эх нэр: «{k.stageOriginal}»</Chip>}
-                    <Chip>{k.fileIds.length} файл (хувилбарууд нэгтгэсэн)</Chip>
-                    {k.checked && <Chip tone="border-emerald-300 bg-emerald-50 text-emerald-800">Ангилал шалгасан</Chip>}
+                    {k.stageOriginal && <Chip>{tr('Эх нэр', 'Source name')}: «{k.stageOriginal}»</Chip>}
+                    {k.note && <Chip tone="border-sky-300 bg-sky-50 text-sky-800">{tr(k.note, "International olympiad's preparatory problems")}</Chip>}
+                    <Chip>{tr(`${k.fileIds.length} файл (хувилбарууд нэгтгэсэн)`, `${k.fileIds.length} files (versions merged)`)}</Chip>
+                    {k.checked && <Chip tone="border-emerald-300 bg-emerald-50 text-emerald-800">{tr('Ангилал шалгасан', 'Classification checked')}</Chip>}
+                    {k.imported && (
+                      <Chip tone="border-slate-300 bg-slate-100 text-slate-700" title={tr('Текстийг багш хараахан нягтлаагүй', 'The teacher has not checked the text yet')}>
+                        {tr('Текстийг автоматаар уншсан', 'Text read automatically')}
+                      </Chip>
+                    )}
                   </div>
                   <ol className="space-y-1.5">
                     {problems.map(p => (
                       <li key={p.id} className="text-sm">
-                        <span className="font-bold">{p.sources[0]?.number}. </span>
-                        {p.status === 'ready' ? (
+                        <span className="font-bold">{p.imported?.number ?? p.sources[0]?.number}. </span>
+                        {p.status !== 'registered' ? (
                           <a href={href(`problem/${encodeURIComponent(p.id)}`)} className="font-semibold text-amber-800 underline"><Chem text={p.title} /></a>
                         ) : (
-                          <span className="text-slate-600"><Chem text={p.title} /> — багш нягтлах шатанд</span>
+                          <span className="text-slate-600"><Chem text={p.title} /> — {tr('багш нягтлах шатанд', 'awaiting the teacher')}</span>
                         )}
-                        {p.sourcePoints !== undefined && <span className="text-xs text-slate-500"> · {p.sourcePoints} оноо</span>}
+                        {p.sourcePoints !== undefined && <span className="text-xs text-slate-500"> · {p.sourcePoints} {tr('оноо', 'points')}</span>}
                       </li>
                     ))}
                   </ol>
                   {ready.length > 0 && (
                     <a href={href('exam', { packet: k.id })} className="inline-flex rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600">
-                      Шалгалтын горимоор бодох
+                      {tr('Шалгалтын горимоор бодох', 'Solve in exam mode')}
                     </a>
                   )}
                 </Fold>
@@ -96,14 +123,18 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
       )}
 
       <Panel>
-        <h2 className="text-base font-bold text-slate-900">Архивын бусад материал</h2>
+        <h2 className="text-base font-bold text-slate-900">{tr('Архивын бусад материал', 'The rest of the archive')}</h2>
         <p className="mt-1 text-sm text-slate-700">
-          Архивт {IMPORT_SUMMARY.packets} багц бүртгэгдсэн; сайтад оруулсан нь {PACKETS.length}. Үлдсэнийг багш уншиж, шалгаж ээлжлэн нэмнэ
-          (текстгүй скан, зураг {IMPORT_SUMMARY.packetsToRead} багц).
+          {tr(
+            `Архивт ${IMPORT_SUMMARY.packets} багц бүртгэгдсэн; сайтад ${PACKETS.length} багц орсон. Үлдсэн ${ARCHIVE_SUMMARY.packetsLeft} багц нь текстгүй скан, зураг, хуучин фонттой PDF тул багш уншиж ээлжлэн нэмнэ.`,
+            `The archive holds ${IMPORT_SUMMARY.packets} papers; ${PACKETS.length} are on the site. The other ${ARCHIVE_SUMMARY.packetsLeft} are scans without text, pictures or PDFs in an old font: the teacher adds them in turn.`
+          )}
         </p>
         <ul className="mt-2 grid grid-cols-1 gap-1 text-sm text-slate-700 sm:grid-cols-2">
           {Object.entries(IMPORT_SUMMARY.byStage).map(([name, n]) => (
-            <li key={name}>{name}: {n} файл</li>
+            <li key={name}>
+              {name}: {n} {tr('файл', 'files')}
+            </li>
           ))}
         </ul>
       </Panel>

@@ -130,6 +130,10 @@ export interface Problem {
   extraIdea?: string; // «Олимпиадын нэмэлт ойлголт»: an idea beyond the core curriculum, tied to what the student knows
   readingNotes?: string[]; // doubtful readings of a scan (an index, a charge, a coefficient) still to check
   practical?: boolean; // a «Туршилтын даалгавар»: a table to fill, a graph to read, units and precision to check
+  options?: string[]; // a multiple-choice question's answers, as the source lists them
+  // A problem cut from the archive's text by scripts/olympiad-bank.mjs: the paper's folder in the archive (stage, category,
+  // year: never a file name), its number there, the language of the paper, and whether it is a multiple-choice question
+  imported?: { folder: string; number: string; lang: 'mn' | 'en'; choice?: boolean };
 }
 
 // One exam packet: one paper of one olympiad for one category at one stage, in one year. The topic counts use packets that
@@ -146,6 +150,53 @@ export interface ExamPacket {
   checked: boolean; // every problem of the packet read and classified by the teacher
   minutes?: number; // the source's own time, when given
   totalPoints?: number;
+  imported?: boolean; // cut from the archive's text by scripts/olympiad-bank.mjs, not yet checked by the teacher
+  note?: string; // what the packet is, when its stage and category alone do not say (the international olympiad's preparation)
+}
+
+// The bank of problems cut from the archive's text (data/archiveBank.json, written by scripts/olympiad-bank.mjs)
+export interface ArchiveBank {
+  summary: {
+    builtAt: string;
+    packets: number;
+    problems: number;
+    choiceQuestions: number;
+    withSourceAnswer: number;
+    packetsLeft: number;
+    leftByReason: Record<string, number>;
+  };
+  packets: {
+    id: string;
+    year?: number;
+    stage: StageId;
+    category: CategoryId;
+    stageOriginal?: string;
+    title: string;
+    folder: string;
+    files: { format: string; role: string }[];
+    problemIds: string[];
+    minutes?: number;
+    totalPoints?: number;
+    note?: string;
+  }[];
+  problems: {
+    id: string;
+    packetId: string;
+    number: string;
+    title: string;
+    sourceGrade?: string;
+    points?: number;
+    statement: string[];
+    options?: string[];
+    parts: { id: string; prompt: string; points?: number }[];
+    sourceAnswer?: string;
+    topic: TopicId;
+    extraTopics: TopicId[];
+    type: ProblemTypeId;
+    level: LevelId;
+    lang: 'mn' | 'en';
+    choice?: boolean;
+  }[];
 }
 
 // A topic as a preparation lesson: prior knowledge, short theory, one source example, same-method practice, an unfamiliar

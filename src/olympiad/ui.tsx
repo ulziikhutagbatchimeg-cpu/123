@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ExternalLink, X, ZoomIn } from 'lucide-react';
 import { formatChemText } from '../components/common/ChemText';
 import { cambridgeUrl, saveOlympiadReturn } from '../lib/levelSites';
-import { BOOKS, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, labelOf, type SelfStatus } from './taxonomy';
+import { BOOKS, BOOKS_EN, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, labelOf, nameOf, type SelfStatus } from './taxonomy';
+import { getLang, tr } from './i18n';
 import type { BaseLink, BookRef, Problem } from './types';
 import { SOURCE_FILES } from './data/catalogue';
 import { href } from './router';
@@ -80,7 +81,7 @@ export const ZoomImage: React.FC<{ src: string; caption: string }> = ({ src, cap
       <button type="button" onClick={() => setBig(true)} className="group relative block w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
         <img src={src} alt={caption} className="mx-auto max-h-72 w-auto max-w-full object-contain" loading="lazy" />
         <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-slate-900/70 px-2 py-1 text-[11px] font-bold text-white">
-          <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> Томруулах
+          <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> {tr('Томруулах', 'Enlarge')}
         </span>
       </button>
       <figcaption className="text-xs text-slate-600">{caption}</figcaption>
@@ -88,7 +89,7 @@ export const ZoomImage: React.FC<{ src: string; caption: string }> = ({ src, cap
         <div role="dialog" aria-modal="true" aria-label={caption} className="fixed inset-0 z-[100] flex flex-col bg-slate-950/90 p-2" onClick={() => setBig(false)}>
           <div className="flex items-center justify-between gap-2 px-1 pb-2 text-sm text-white">
             <span className="truncate">{caption}</span>
-            <button type="button" aria-label="Хаах" className="rounded-lg bg-white/15 p-2"><X className="h-5 w-5" aria-hidden="true" /></button>
+            <button type="button" aria-label={tr('Хаах', 'Close')} className="rounded-lg bg-white/15 p-2"><X className="h-5 w-5" aria-hidden="true" /></button>
           </div>
           {/* Wider than the screen is allowed, so a graph can be scrolled and pinch-zoomed */}
           <div className="flex-1 overflow-auto" onClick={e => e.stopPropagation()}>
@@ -131,25 +132,33 @@ export const DataTable: React.FC<{ caption?: string; head: string[]; rows: strin
 // stage word the file itself uses. A problem written for the site says so instead.
 export const SourceLine: React.FC<{ problem: Problem }> = ({ problem }) => {
   if (problem.origin === 'practice') {
-    return <span className="text-xs font-semibold text-violet-800">Нэмэлт дадлага · сайтад зориулж боловсруулсан, олимпиадын эх бодлого биш</span>;
+    return <span className="text-xs font-semibold text-violet-800">{tr('Нэмэлт дадлага · сайтад зориулж боловсруулсан, олимпиадын эх бодлого биш', 'Extra practice · written for the site, not an olympiad source problem')}</span>;
   }
+  const en = getLang() === 'en';
   const parts = [
-    problem.year ? `${problem.year} он` : '',
+    problem.year ? (en ? String(problem.year) : `${problem.year} он`) : '',
     labelOf(STAGES, problem.stage),
-    problem.stageOriginal && problem.stageOriginal !== labelOf(STAGES, problem.stage) ? `(эх нэр: «${problem.stageOriginal}»)` : '',
+    problem.stageOriginal && problem.stageOriginal !== labelOf(STAGES, problem.stage) ? `(${tr('эх нэр', 'source name')}: «${problem.stageOriginal}»)` : '',
     labelOf(CATEGORIES, problem.category),
-    problem.confirmedGrade ? `${problem.confirmedGrade}-р анги (эх баримтаар)` : ''
+    problem.confirmedGrade ? tr(`${problem.confirmedGrade}-р анги (эх баримтаар)`, `grade ${problem.confirmedGrade} (by the source paper)`) : ''
   ].filter(Boolean);
+  const im = problem.imported;
   return (
     <span className="text-xs text-slate-700">
       {parts.join(' · ')}
+      {im && (
+        <span className="block text-slate-500">
+          {tr('Архивын хавтас', 'Archive folder')}: {im.folder} ·{' '}
+          {im.choice ? tr(`${im.number}-р асуулт`, `question ${im.number}`) : tr(`${im.number}-р бодлого`, `problem ${im.number}`)}
+        </span>
+      )}
       {problem.sources.map((s, i) => {
         const file = SOURCE_FILES.find(f => f.id === s.fileId);
         return (
           <span key={i} className="block text-slate-500">
-            Эх файл: {file?.name ?? s.fileId}
-            {s.page ? ` · ${s.page}-р хуудас` : ''}
-            {s.number ? ` · ${s.number}-р бодлого` : ''}
+            {tr('Эх файл', 'Source file')}: {file?.name ?? s.fileId}
+            {s.page ? ` · ${tr(`${s.page}-р хуудас`, `page ${s.page}`)}` : ''}
+            {s.number ? ` · ${tr(`${s.number}-р бодлого`, `problem ${s.number}`)}` : ''}
           </span>
         );
       })}
@@ -166,14 +175,22 @@ export const ProblemCard: React.FC<{ problem: Problem; note?: React.ReactNode; t
   >
     <div className="flex flex-wrap items-center gap-1.5">
       {problem.origin === 'practice' ? (
-        <Chip tone="border-violet-300 bg-violet-50 text-violet-800">Нэмэлт дадлага</Chip>
+        <Chip tone="border-violet-300 bg-violet-50 text-violet-800">{tr('Нэмэлт дадлага', 'Extra practice')}</Chip>
       ) : (
-        <Chip tone="border-amber-300 bg-amber-50 text-amber-900">Олимпиадын эх бодлого</Chip>
+        <Chip tone="border-amber-300 bg-amber-50 text-amber-900">
+          {problem.imported?.choice ? tr('Олимпиадын сонгох асуулт', 'Olympiad multiple choice') : tr('Олимпиадын эх бодлого', 'Olympiad source problem')}
+        </Chip>
       )}
+      {problem.status !== 'ready' && (
+        <Chip tone="border-slate-300 bg-slate-100 text-slate-700" title={tr('Текстийг багш хараахан нягтлаагүй', 'The teacher has not checked the text yet')}>
+          {teacher ? labelOf(RECORD_STATUSES, problem.status) : tr('Багш нягтлаагүй', 'Not yet checked')}
+        </Chip>
+      )}
+      {problem.imported?.lang === 'en' && <Chip tone="border-sky-300 bg-sky-50 text-sky-800">English</Chip>}
       {!hideMethod && <Chip>{labelOf(TOPICS, problem.topic)}</Chip>}
       {!hideMethod && <Chip>{labelOf(PROBLEM_TYPES, problem.type)}</Chip>}
       <Chip>{labelOf(LEVELS, problem.level)}</Chip>
-      {teacher && <Chip tone="border-slate-300 bg-slate-100 text-slate-800">{labelOf(RECORD_STATUSES, problem.status)}</Chip>}
+      {teacher && problem.status === 'ready' && <Chip tone="border-slate-300 bg-slate-100 text-slate-800">{labelOf(RECORD_STATUSES, problem.status)}</Chip>}
     </div>
     <div className="mt-2 text-base font-bold text-slate-900"><Chem text={problem.title} /></div>
     <div className="mt-1"><SourceLine problem={problem} /></div>
@@ -195,7 +212,7 @@ export const FilterSelect: React.FC<{
       onChange={e => onChange(e.target.value)}
       className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm font-medium text-slate-900"
     >
-      <option value="">Бүгд</option>
+      <option value="">{tr('Бүгд', 'All')}</option>
       {options.map(o => (
         <option key={o.id} value={o.id}>
           {o.label}
@@ -215,8 +232,8 @@ export const BookList: React.FC<{ books: BookRef[] }> = ({ books }) => (
   <ul className="space-y-1.5">
     {books.map((b, i) => (
       <li key={i} className="text-sm text-slate-800">
-        <span className="font-semibold">{BOOKS[b.book]}</span> · {b.chapter}
-        {b.pages ? ` · х.${b.pages}` : ''}
+        <span className="font-semibold">{getLang() === 'en' ? BOOKS_EN[b.book] : BOOKS[b.book]}</span> · {b.chapter}
+        {b.pages ? ` · ${tr('х.', 'p. ')}${b.pages}` : ''}
         {b.note && <span className="block text-xs text-slate-600"><Chem text={b.note} /></span>}
       </li>
     ))}
@@ -245,7 +262,8 @@ export const BaseLinks: React.FC<{ links: BaseLink[]; back?: { problemId: string
           <span className="block">{b.label}</span>
           <span className="block text-xs font-normal text-slate-600">
             {b.label.startsWith(COURSE_NAME[b.course]) ? '' : `${COURSE_NAME[b.course]} · `}
-            {b.kind === 'calculations' ? 'Тооцоолол' : 'Хичээл'} — {back ? 'нээгээд энэ бодлого руу буцах товч гарна' : 'Кэмбрижийн сайтад нээгдэнэ'}
+            {b.kind === 'calculations' ? tr('Тооцоолол', 'Calculations') : tr('Хичээл', 'Lesson')} —{' '}
+            {back ? tr('нээгээд энэ бодлого руу буцах товч гарна', 'opens with a button back to this problem') : tr('Кэмбрижийн сайтад нээгдэнэ', 'opens on the Cambridge site')}
           </span>
         </span>
         <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -259,7 +277,7 @@ export const useProblemProgress = (id: string): ProblemProgress => useStored(() 
 
 export const SelfStatusChip: React.FC<{ status?: SelfStatus }> = ({ status }) => {
   const s = SELF_STATUSES.find(x => x.id === status);
-  return s ? <Chip tone={s.tone}>{s.label}</Chip> : null;
+  return s ? <Chip tone={s.tone}>{nameOf(s)}</Chip> : null;
 };
 
 // A short empty state: what was looked for and what to try

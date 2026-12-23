@@ -38,6 +38,7 @@ export interface Filters {
   year?: string;
   level?: string;
   skill?: string;
+  lang?: string; // the language of the problem's text: mn or en
 }
 
 export const read = <T,>(key: string, fallback: T): T => {
