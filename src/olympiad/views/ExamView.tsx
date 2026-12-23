@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Printer, Timer, XCircle } from 'lucide-react';
-import { CATEGORIES, STAGES, TOPICS, labelOf, nameOf } from '../taxonomy';
+import { CATEGORIES, CHOOSABLE_CATEGORIES, STAGES, TOPICS, categoryName, labelOf, nameOf, placeCategory } from '../taxonomy';
 import { read, write } from '../progress';
 import { checkNumeric, filterProblems, openProblems, packetById, packetProblems, problemLang, sortedPackets } from '../bank';
 import { PACKETS } from '../data/catalogue';
@@ -45,7 +45,7 @@ const usable = (p: Problem) => p.status !== 'registered';
 const Setup: React.FC<{ route: Route; start: (s: ExamSession) => void }> = ({ route, start }) => {
   const mode = route.params.get('mode') === 'topic' ? 'topic' : 'packet';
   const stage = route.params.get('stage') ?? '';
-  const category = route.params.get('category') ?? '';
+  const category = placeCategory(route.params.get('category') ?? ''); // an old link to a group opens its grade
   const year = route.params.get('year') ?? '';
   const packetId = route.params.get('packet') ?? '';
   const topic = route.params.get('topic') ?? '';
@@ -87,7 +87,7 @@ const Setup: React.FC<{ route: Route; start: (s: ExamSession) => void }> = ({ ro
         <>
           <Panel>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={category} onChange={v => set({ category: v })} options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: PACKETS.filter(k => k.category === c.id).length }))} />
+              <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={category} onChange={v => set({ category: v })} options={CHOOSABLE_CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: PACKETS.filter(k => k.category === c.id).length }))} />
               <FilterSelect label={tr('Шат', 'Stage')} value={stage} onChange={v => set({ stage: v })} options={STAGES.map(s => ({ id: s.id, label: nameOf(s), count: PACKETS.filter(k => k.stage === s.id).length }))} />
               <FilterSelect label={tr('Он', 'Year')} value={year} onChange={v => set({ year: v })} options={[...new Set(PACKETS.map(k => k.year).filter(Boolean))].sort((a, b) => b - a).map(y => ({ id: String(y), label: String(y) }))} />
             </div>
@@ -106,7 +106,7 @@ const Setup: React.FC<{ route: Route; start: (s: ExamSession) => void }> = ({ ro
                     <span className="block text-xs text-slate-600">
                       {[
                         labelOf(STAGES, k.stage),
-                        labelOf(CATEGORIES, k.category),
+                        categoryName(k.category, k.sourceGroup),
                         tr(`${ps.length} бодлого`, `${ps.length} problems`),
                         checked ? tr(`${checked} нь багш баталсан`, `${checked} checked by the teacher`) : k.imported ? tr('автоматаар уншсан', 'read automatically') : '',
                         k.minutes ? tr(`эх хугацаа ${k.minutes} мин`, `source time ${k.minutes} min`) : '',

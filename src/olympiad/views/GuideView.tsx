@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Search, Sigma } from 'lucide-react';
 import { ANSWER_TIPS, CONSTANTS, CONVERSIONS, GUIDE, type Bi, type GuideFormula, type GuideSection, type Line } from '../data/guide';
 import { filterProblems, openProblems } from '../bank';
@@ -148,6 +148,12 @@ export const GuideView: React.FC<{ route: Route }> = ({ route }) => {
   const chosen = route.params.get('t') ?? '';
   const [query, setQuery] = useState(route.params.get('q') ?? '');
   const q = query.trim();
+  // A link to another search opens on this screen without drawing it afresh: the box takes the address's word then
+  const routeQ = route.params.get('q') ?? '';
+  useEffect(() => {
+    if (routeQ !== q) setQuery(routeQ);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeQ]);
   const open = openProblems();
 
   const choose = (t: string) => replaceParams('guide', { t: t || undefined, q: q || undefined });

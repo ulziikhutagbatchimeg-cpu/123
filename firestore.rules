@@ -219,6 +219,44 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // The olympiad right (src/lib/cloud.ts, OlympiadAccess): the olympiad site opens for the teacher and for the students the
+    // teacher has given it. One document per student, its id the student's uid. It sits beside the programme enrollments and
+    // does not count as an open programme. A student reads their own and may ask for it (again only after a refusal); the
+    // teacher reads all, grants, pauses, declines and removes.
+    match /olympiadAccess/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isTeacher();
+
+      allow create, update: if isTeacher()
+        && request.resource.data.uid == uid
+        && request.resource.data.status in ['requested', 'approved', 'rejected', 'suspended']
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'grade', 'status', 'requestedAt', 'decidedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40;
+
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'grade', 'status', 'requestedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.grade.matches('^(7|8|9|10|11|12)[A-D]$')
+        && request.resource.data.requestedAt is string;
+
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && resource.data.status == 'rejected'
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'grade', 'status', 'requestedAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.grade.matches('^(7|8|9|10|11|12)[A-D]$')
+        && request.resource.data.requestedAt is string;
+
+      allow delete: if isTeacher();
+    }
+
     // The two-minute site tour, kept in pieces here because Storage needs a billing account. Only the teacher writes it;
     // it is read by the teacher and by the students approved for the course (the 9701 courses share one copy).
     match /siteTour/{course}/{collection}/{docId} {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Printer } from 'lucide-react';
-import { CATEGORIES, CATEGORY_OF, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, STAGES, STAGE_OF, TOPICS, labelOf, nameOf, type CategoryId, type StageId } from '../taxonomy';
+import { CATEGORIES, CHOOSABLE_CATEGORIES, CATEGORY_OF, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, STAGES, STAGE_OF, TOPICS, categoryName, labelOf, nameOf, type CategoryId, type StageId } from '../taxonomy';
 import { PACKETS } from '../data/catalogue';
 import { FEW_PACKETS, allProblems, matchesText, readOverrides, saveOverrides, sortedPackets, topicFrequencies, type ProblemOverride } from '../bank';
 import { useStored } from '../progress';
@@ -154,7 +154,7 @@ export const TeacherView: React.FC<{ teacher: boolean }> = ({ teacher }) => {
           setShown(PAGE);
         }}
         options={[
-          ...sortedPackets(PACKETS).map(k => ({ id: k.id, label: `${labelOf(STAGES, k.stage)} · ${labelOf(CATEGORIES, k.category)} · ${k.year || '—'} · ${k.title}`.slice(0, 110), count: k.problemIds.length })),
+          ...sortedPackets(PACKETS).map(k => ({ id: k.id, label: `${labelOf(STAGES, k.stage)} · ${categoryName(k.category, k.sourceGroup)} · ${k.year || '—'} · ${k.title}`.slice(0, 110), count: k.problemIds.length })),
           { id: 'practice', label: tr('Нэмэлт дадлага', 'Extra practice'), count: problems.filter(p => p.origin === 'practice').length }
         ]}
       />
@@ -262,7 +262,7 @@ node scripts/olympiad-bank.mjs --dir "<${tr('задалсан архив', 'unzi
                     <td className="max-w-[18rem] px-2 py-1.5">
                       <a href={href(`problem/${encodeURIComponent(p.id)}`)} className="font-semibold text-amber-800 underline"><Chem text={p.title} /></a>
                       <span className="block text-slate-500">
-                        {p.origin === 'practice' ? tr('Нэмэлт дадлага', 'Extra practice') : `${p.year ?? ''} · ${labelOf(STAGES, p.stage)} · ${labelOf(CATEGORIES, p.category)}`}
+                        {p.origin === 'practice' ? tr('Нэмэлт дадлага', 'Extra practice') : `${p.year ?? ''} · ${labelOf(STAGES, p.stage)} · ${categoryName(p.category, p.sourceGroup)}`}
                         {p.imported ? ` · ${tr('автоматаар уншсан', 'read automatically')}` : ''}
                       </span>
                     </td>
@@ -341,7 +341,7 @@ node scripts/olympiad-bank.mjs --dir "<${tr('задалсан архив', 'unzi
 
         <Fold title={tr('Сэдвийн давтамж шалгах', 'Check the topic frequencies')} summary={tr('Шалгасан багцаар, анги ба шат тус бүрээр', 'By checked papers, for each grade and stage')}>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={freqCategory} onChange={v => v && setFreqCategory(v as CategoryId)} options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c) }))} />
+            <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={freqCategory} onChange={v => v && setFreqCategory(v as CategoryId)} options={CHOOSABLE_CATEGORIES.map(c => ({ id: c.id, label: nameOf(c) }))} />
             <FilterSelect label={tr('Шат', 'Stage')} value={freqStage} onChange={v => v && setFreqStage(v as StageId)} options={STAGES.map(s => ({ id: s.id, label: nameOf(s) }))} />
           </div>
           <p>
@@ -358,7 +358,7 @@ node scripts/olympiad-bank.mjs --dir "<${tr('задалсан архив', 'unzi
           <ul className="space-y-1 text-xs">
             {sortedPackets(PACKETS).map(k => (
               <li key={k.id}>
-                {labelOf(STAGES, k.stage)} · {labelOf(CATEGORIES, k.category)} · {k.year || '—'} · {k.title} — {k.checked ? tr('шалгасан', 'checked') : tr('шалгаагүй', 'not checked')}
+                {labelOf(STAGES, k.stage)} · {categoryName(k.category, k.sourceGroup)} · {k.year || '—'} · {k.title} — {k.checked ? tr('шалгасан', 'checked') : tr('шалгаагүй', 'not checked')}
               </li>
             ))}
           </ul>
@@ -395,7 +395,7 @@ node scripts/olympiad-bank.mjs --dir "<${tr('задалсан архив', 'unzi
                 'The «2025–2026 national olympiad round II, groups A/B» PDFs are filed under «01 Дүүрэг, аймаг»; the 2023 round II is under «02 Нийслэл, хот». Check the stage.'
               )}
             </li>
-            <li>{tr('А, Б бүлгийн бодлогод анги өгөхгүй: эх баримт ангийг баталсан үед л ангиар шүүгдэнэ.', 'Problems of groups A and B get no grade: they filter by grade only when the source confirms it.')}</li>
+            <li>{tr('А бүлгийн багц 9-р ангид, Б бүлгийнх 12-р ангид харагдана; эх бүлэг нь ангийн хажууд «эх: А бүлэг» гэж бичигдэнэ.', 'Group A papers show under grade 9 and group B papers under grade 12; the group each was set for is written beside the grade.')}</li>
             <li>{tr('2017, 2018 оны улсын, мөн зарим дүүргийн PDF-ийн текст хуучин фонтоор эвдэрсэн: зургаас нь уншиж оруулна.', 'The text of the 2017 and 2018 national PDFs, and of some district ones, is broken by an old font: read them from the pictures.')}</li>
             <li>{tr('Сурах бичиг, багшийн ном, архивын эх файл эрх нь батлагдах хүртэл нийтийн репод орохгүй.', 'Textbooks, the teacher’s book and the archive files stay out of the public repository until the rights are confirmed.')}</li>
           </ul>

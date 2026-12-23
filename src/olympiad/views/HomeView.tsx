@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, Flag, GraduationCap, History } from 'lucide-react';
-import { CATEGORIES, STAGES, nameOf, type CategoryId, type StageId } from '../taxonomy';
+import { CATEGORIES, CHOOSABLE_CATEGORIES, STAGES, nameOf, type CategoryId, type StageId } from '../taxonomy';
 import { readLast, readProfile, saveProfile, useStored } from '../progress';
 import { filterProblems, openProblems, problemById } from '../bank';
 import { href } from '../router';
@@ -40,7 +40,7 @@ export const HomeView: React.FC = () => {
 
   const categoryOptions: MenuOption<CategoryId | ''>[] = [
     { id: '', label: tr('Бүх анги, ангилал', 'Every grade and category'), note: countLine(countFor(undefined, profile.stage)) },
-    ...CATEGORIES.map(c => {
+    ...CHOOSABLE_CATEGORIES.map(c => {
       const n = countFor(c.id, profile.stage);
       const anyStage = countFor(c.id).all;
       return {
@@ -111,8 +111,8 @@ export const HomeView: React.FC = () => {
               options={categoryOptions}
               button={field(<GraduationCap className="h-5 w-5" aria-hidden="true" />, category ? nameOf(category) : tr('Бүх анги, ангилал', 'Every grade and category'), countLine(countFor(profile.category, profile.stage)))}
               footer={tr(
-                'Ангиа сонгоход хамгийн олон бодлоготой шат нь хамт сонгогдоно. А, Б бүлгийн бодлого эх баримтаар анги нь батлагдсан үед л тухайн ангид харагдана.',
-                'Choosing a grade also chooses the stage with the most problems for it. Problems of groups A and B show under a grade only when the source paper confirms the grade.'
+                'Ангиа сонгоход хамгийн олон бодлоготой шат нь хамт сонгогдоно. А бүлгийн бодлого 9-р ангид, Б бүлгийнх 12-р ангид харагдана.',
+                'Choosing a grade also chooses the stage with the most problems for it. Group A problems show under grade 9, group B problems under grade 12.'
               )}
             />
           </div>

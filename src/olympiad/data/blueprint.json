@@ -1,0 +1,1104 @@
+{
+ "archiveFiles": 653,
+ "papers": [
+  {
+   "id": "43",
+   "category": "g12",
+   "stage": "city",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "Б1-ийн зэрэглэл асуултад 1, бодолтод 2 гэж бичигдсэн. Аль алинд нь 5 оноо.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 5,
+     "detail": "Гидроксидын задрал, хийн нягт, масс ба молийн хувь, нэгдэл таних"
+    },
+    {
+     "n": 2,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Ароматик изомер, ¹H-ЦСР, поликонденсац ба полимержилтийн зэрэг"
+    },
+    {
+     "n": 3,
+     "topic": "analysis-practical",
+     "marks": 6,
+     "detail": "Иодометр, мг/кг, титрлэлтийн өгөгдөл ба три-иодидын тэнцвэр"
+    },
+    {
+     "n": 4,
+     "topic": "equilibrium-ph",
+     "marks": 7,
+     "detail": "CoO-ийн ангижрал, Kc, Гиббсийн энерги, электродын потенциал"
+    }
+   ]
+  },
+  {
+   "id": "45",
+   "category": "g12",
+   "stage": "city",
+   "year": "2023",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 5,
+     "detail": "Изотопын өгөгдлөөр элемент таних, гидролиз, хийн массаар холимгийн найрлага олох"
+    },
+    {
+     "n": 2,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Мавакамтены синтез: бүтэц 3, гарц 2, ¹H-ЦСР спектр 1 оноо"
+    },
+    {
+     "n": 3,
+     "topic": "equilibrium-ph",
+     "marks": 7,
+     "detail": "Хоёр суурьт хүчил, pH, массын ба цэнэгийн баланс"
+    },
+    {
+     "n": 4,
+     "topic": "kinetics",
+     "marks": 7,
+     "detail": "Иодын цагийн урвал: хурд ба механизм 4.4, исэлдэн ангижрах катализ 2.6 оноо"
+    }
+   ]
+  },
+  {
+   "id": "49",
+   "category": "g9",
+   "stage": "city",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 4,
+     "detail": "Оксидын томьёо: массын хувь ба агаарын харьцангуй нягт"
+    },
+    {
+     "n": 2,
+     "topic": "redox-electro",
+     "marks": 5,
+     "detail": "Зэсийн нэгдэл таних, хүхрийн хүчилтэй урвалыг тэнцүүлэх"
+    },
+    {
+     "n": 3,
+     "topic": "analysis-practical",
+     "marks": 6,
+     "detail": "Хийн холимог, шохойн ус, тунадас ба буцаан титрлэлтийн тооцоо"
+    },
+    {
+     "n": 4,
+     "topic": "stoichiometry",
+     "marks": 7,
+     "detail": "Бутан агуулсан холимог, шаталтын бүтээгдэхүүн, хийн тооцоо"
+    }
+   ]
+  },
+  {
+   "id": "52",
+   "category": "g9",
+   "stage": "city",
+   "year": "2023",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 4,
+     "detail": "Шохойн чулуу, шатаасан ба унтраасан шохой, урвалын тооцоо"
+    },
+    {
+     "n": 2,
+     "topic": "energetics",
+     "marks": 5,
+     "detail": "Устөрөгчийн түлш, Hess-ийн хууль ба холбооны энерги"
+    },
+    {
+     "n": 3,
+     "topic": "analysis-practical",
+     "marks": 6,
+     "detail": "Дөлний өнгө, тунадас, давс таних ба холимгийн тооцоо"
+    },
+    {
+     "n": 4,
+     "topic": "organic",
+     "marks": 7,
+     "detail": "Шаталтын шинжилгээгээр органик бодисын томьёо ба бүтцийг тогтоох"
+    }
+   ]
+  },
+  {
+   "id": "57",
+   "category": "teacher",
+   "stage": "city",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "organic",
+     "marks": 4,
+     "detail": "Мөнгөн толины урвалд ордог карбон хүчил ба задралын хий"
+    },
+    {
+     "n": 2,
+     "topic": "analysis-practical",
+     "marks": 5,
+     "detail": "Озоны хэт ягаан туяаны шингээлтийн спектрийн өгөгдөл"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Стереоизомер, энантиомер ба диастереомер"
+    },
+    {
+     "n": 4,
+     "topic": "energetics",
+     "marks": 7,
+     "detail": "Азотын хувирал ба урвалын стандарт энтальпи"
+    }
+   ]
+  },
+  {
+   "id": "59",
+   "category": "teacher",
+   "stage": "city",
+   "year": "2023",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 4,
+     "detail": "Хагас дамжуулагчийн томьёо ба тоон найрлага"
+    },
+    {
+     "n": 2,
+     "topic": "equilibrium-ph",
+     "marks": 6,
+     "detail": "Метиламины сул суурийн тэнцвэр, pH ба титрлэлт"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Бейкер–Венкатараманы сэлгэлт, органик хувирал ба механизм"
+    },
+    {
+     "n": 4,
+     "topic": "equilibrium-ph",
+     "marks": 7,
+     "detail": "Габерийн процесс, тэнцвэр ба тооцоо"
+    }
+   ]
+  },
+  {
+   "id": "56",
+   "category": "teacher",
+   "stage": "city",
+   "year": "2019",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "Файлын нэр хотын шат заасан. Бүтэн багц эсэх баталгаагүй тул давтамжид оруулаагүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 4,
+     "detail": "Нитрат–оксидын холимог, хийн тооцоо"
+    },
+    {
+     "n": 2,
+     "topic": "organic",
+     "marks": 5,
+     "detail": "Толуолоос гарган авах органик хувирлын хэлхээ"
+    },
+    {
+     "n": 3,
+     "topic": "redox-electro",
+     "marks": 7,
+     "detail": "AgBr-ийн фотолиз ба хар цагаан гэрэл зургийн хими"
+    }
+   ]
+  },
+  {
+   "id": "114",
+   "category": "g9",
+   "stage": "national",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 4,
+     "detail": "NaOH-ийн уусмал холих, массын хувь ба саармагжилт"
+    },
+    {
+     "n": 2,
+     "topic": "redox-electro",
+     "marks": 5,
+     "detail": "Металлын ялтасны массын өөрчлөлт ба халах урвал"
+    },
+    {
+     "n": 3,
+     "topic": "analysis-practical",
+     "marks": 6,
+     "detail": "Оксид, хлорид, нитратын холимгийг туршилтын өгөгдлөөр таних"
+    },
+    {
+     "n": 4,
+     "topic": "organic",
+     "marks": 7,
+     "detail": "Ароматик нүүрсустөрөгчийг массын хувь ба уурын нягтаар таних"
+    }
+   ]
+  },
+  {
+   "id": "120",
+   "category": "g9",
+   "stage": "national",
+   "year": "2023",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "atoms-bonding",
+     "marks": 4,
+     "detail": "Ионт нэгдлийн бүтэц, нэр томьёо"
+    },
+    {
+     "n": 2,
+     "topic": "stoichiometry",
+     "marks": 5,
+     "detail": "Бүдүүвчээс химийн хувирлыг тайлах"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Этаны хлоржих урвал, хийн тооцоо ба эрлийзжилт"
+    },
+    {
+     "n": 4,
+     "topic": "stoichiometry",
+     "marks": 7,
+     "detail": "Гурван хийн холимгийг дараалсан туршилтаар таних"
+    }
+   ]
+  },
+  {
+   "id": "91",
+   "category": "g12",
+   "stage": "national",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 180,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "atoms-bonding",
+     "marks": 5,
+     "detail": "Фосфин: Льюисийн бүтэц ба химийн шинж"
+    },
+    {
+     "n": 2,
+     "topic": "analysis-practical",
+     "marks": 6,
+     "detail": "Калийн гидрофталат (KHP) стандарт бодис ба титрлэлт"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 7,
+     "detail": "Этен ба үйлдвэрийн органик хувирал"
+    },
+    {
+     "n": 4,
+     "topic": "organic",
+     "marks": 7,
+     "detail": "Родомоллеин-20-ийн органик бүтэц, хувирал"
+    }
+   ]
+  },
+  {
+   "id": "126",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2019",
+   "kind": "theory",
+   "minutes": 180,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 5,
+     "detail": "Бордооны элементийн шинжилгээ ба шаталтын тооцоо"
+    },
+    {
+     "n": 2,
+     "topic": "equilibrium-ph",
+     "marks": 5,
+     "detail": "Хийн урвалын химийн тэнцвэр"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Галантамины органик бүтэц ба синтез"
+    },
+    {
+     "n": 4,
+     "topic": "kinetics",
+     "marks": 7,
+     "detail": "Михайлын урвалын хурдны хууль"
+    }
+   ]
+  },
+  {
+   "id": "145",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2022",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": 4,
+     "detail": "Металлыг чанарын урвал ба комплексээр таних"
+    },
+    {
+     "n": 2,
+     "topic": "analysis-practical",
+     "marks": 5,
+     "detail": "Цементийн дээжийн тоон шинжилгээ"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": 6,
+     "detail": "Фруктозын хэлбэрүүд, изомержилт ба хувийн эргэлт"
+    },
+    {
+     "n": 4,
+     "topic": "redox-electro",
+     "marks": 7,
+     "detail": "Зэс, молибдены хүдрийн химийн боловсруулалт"
+    }
+   ]
+  },
+  {
+   "id": "92",
+   "category": "g12",
+   "stage": "national",
+   "year": "2023",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "Улсын онолын бодолтын скан. Эх асуултын бүтэн багцын хувьд давтамжид ашиглаагүй.",
+   "questions": []
+  },
+  {
+   "id": "150",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2023",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "Бодолтын сканаас баттай танигдсан жишээ.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "kinetics",
+     "marks": null,
+     "detail": "Коагуляцын хурдны өгөгдөл, кинетикийн загвар"
+    }
+   ]
+  },
+  {
+   "id": "612",
+   "category": "g12",
+   "stage": null,
+   "year": "2019",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "Эхэд 12-р анги, 3-р зэрэглэл гэж өгөгдсөн. Шат тодорхойгүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "redox-electro",
+     "marks": 7,
+     "detail": "Хромын нэгдлийн электролиз ба металлын гарц"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "category": "g9",
+   "stage": "district",
+   "year": "2022",
+   "kind": "partial",
+   "minutes": 90,
+   "full": false,
+   "note": "Скан дахь сэдвийн тойм.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": null,
+     "detail": "Элементийн массын хувь, Авогадрогийн тогтмол, хийн нягт ба байгуулалтын томьёо"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "category": "g9",
+   "stage": "district",
+   "year": "2023",
+   "kind": "partial",
+   "minutes": 90,
+   "full": false,
+   "note": "Скан дахь сэдвийн тойм.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": null,
+     "detail": "AgCl тунадасны тооцоо, холимог, шаталт, хийн өгөгдөл"
+    },
+    {
+     "n": 2,
+     "topic": "atoms-bonding",
+     "marks": null,
+     "detail": "Молекулын орон зайн бүтэц"
+    }
+   ]
+  },
+  {
+   "id": "6",
+   "category": "g12",
+   "stage": "district",
+   "year": "2022",
+   "kind": "partial",
+   "minutes": 90,
+   "full": false,
+   "note": "Скан дахь сэдвийн тойм.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "redox-electro",
+     "marks": null,
+     "detail": "Cu ба Ag-ийн электролизийн тооцоо"
+    },
+    {
+     "n": 2,
+     "topic": "equilibrium-ph",
+     "marks": null,
+     "detail": "Хийн диссоциаци, Kp ба даралтын нөлөө"
+    },
+    {
+     "n": 3,
+     "topic": "organic",
+     "marks": null,
+     "detail": "Оптик идэвх, исэлдэлт ба гидролиз"
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "category": "g12",
+   "stage": "district",
+   "year": "2023",
+   "kind": "partial",
+   "minutes": 90,
+   "full": false,
+   "note": "Скан дахь сэдвийн тойм.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": null,
+     "detail": "Кальци–хөнгөнцагааны холимог ба хийн стехиометр"
+    },
+    {
+     "n": 2,
+     "topic": "energetics",
+     "marks": null,
+     "detail": "Азотын оксидууд, аммиакийн исэлдэлт ба термодинамик"
+    }
+   ]
+  },
+  {
+   "id": "112",
+   "category": "g9",
+   "stage": "national",
+   "year": "2022",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "NaCl-ийн уусах чанарыг туршилтаар тодорхойлох"
+    }
+   ]
+  },
+  {
+   "id": "89",
+   "category": "g12",
+   "stage": "national",
+   "year": "2022",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Хроматографийн өгөгдөл ба сорилын тооцоо"
+    }
+   ]
+  },
+  {
+   "id": "96",
+   "category": "g12",
+   "stage": "national",
+   "year": "2023",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Хоёр туршилттай сорилын багц. Эхийн 200 оноо нь онолын бодлогын онооноос тусдаа"
+    }
+   ]
+  },
+  {
+   "id": "115",
+   "category": "g9",
+   "stage": "national",
+   "year": "2023",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Сорил туршилтын 1-р эх файл"
+    }
+   ]
+  },
+  {
+   "id": "116",
+   "category": "g9",
+   "stage": "national",
+   "year": "2023",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Сорил туршилтын 2-р эх файл"
+    }
+   ]
+  },
+  {
+   "id": "147",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2022",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Органик химийн сорил, нимгэн үеийн хроматографи"
+    }
+   ]
+  },
+  {
+   "id": "149",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2022",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Органик бус химийн сорилын хоёр туршилт"
+    }
+   ]
+  },
+  {
+   "id": "151",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2023",
+   "kind": "practical",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Үл мэдэгдэх уусмалын концентрацыг тодорхойлох"
+    }
+   ]
+  },
+  {
+   "id": "617",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2010",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "SO₂-ийн тоон шинжилгээ, KMnO₄ ба усны хатуулгийн сорил"
+    }
+   ]
+  },
+  {
+   "id": "621",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2011",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "equilibrium-ph",
+     "marks": null,
+     "detail": "Индикаторын өнгө ба уусмалын орчин"
+    }
+   ]
+  },
+  {
+   "id": "625",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2012",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Карбонат, оксалат, хлоридын холимгийн шинжилгээ, давс талстжуулах сорил"
+    }
+   ]
+  },
+  {
+   "id": "629",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2013",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Иодын хандлалт ба хуваарилагдах коэффициент"
+    }
+   ]
+  },
+  {
+   "id": "633",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2014",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "redox-electro",
+     "marks": null,
+     "detail": "NaCl уусмалын электролиз, анод-катодын тооцоо"
+    }
+   ]
+  },
+  {
+   "id": "636",
+   "category": "g12",
+   "stage": "national",
+   "year": "2015",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Үл мэдэгдэх металл таних, оксалат тунадасны тооцоо"
+    }
+   ]
+  },
+  {
+   "id": "637",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2015",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": null,
+     "detail": "Кальцийн нэгдлийн холимгийн дулааны задрал, хийн даралт"
+    }
+   ]
+  },
+  {
+   "id": "640",
+   "category": "g12",
+   "stage": "national",
+   "year": "2016",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Хайлшийн бүрэлдэхүүн, урвалын өгөгдлөөс найрлага тогтоох"
+    }
+   ]
+  },
+  {
+   "id": "641",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2016",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Онол, тест, сорилын хэсэгтэй багшийн скан эмхэтгэл"
+    }
+   ]
+  },
+  {
+   "id": "645",
+   "category": "g12",
+   "stage": "national",
+   "year": "2017",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "kinetics",
+     "marks": null,
+     "detail": "NO ба O₂-ийн урвалын эрэмбэ, хурдны хууль"
+    }
+   ]
+  },
+  {
+   "id": "646",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2017",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "energetics",
+     "marks": null,
+     "detail": "Термохимийн тооцоо болон багшийн тест, сорилын хэсгүүд"
+    }
+   ]
+  },
+  {
+   "id": "649",
+   "category": "g12",
+   "stage": "national",
+   "year": "2018",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "kinetics",
+     "marks": null,
+     "detail": "Хийн нэгдлийн бүтэц, шаталт, хлорын пероксидын кинетик"
+    }
+   ]
+  },
+  {
+   "id": "650",
+   "category": "teacher",
+   "stage": "national",
+   "year": "2018",
+   "kind": "compilation",
+   "minutes": null,
+   "full": false,
+   "note": "Эмхэтгэлд баттай ялгасан жишээ. Бүх бодлогын оноо эсвэл сэдвийг бүрэн кодлоогүй.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "atoms-bonding",
+     "marks": null,
+     "detail": "Молекулын бүтэц, молекул хоорондын хүч, буцлах температур; хүдэр боловсруулалт"
+    }
+   ]
+  },
+  {
+   "id": "165",
+   "category": "college-teacher",
+   "stage": "college",
+   "year": "2019",
+   "kind": "partial",
+   "minutes": 120,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Коллежийн багшийн онолын даалгавар, хэмжилтээр молийн масс тодорхойлох"
+    }
+   ]
+  },
+  {
+   "id": "217",
+   "category": "college-teacher",
+   "stage": "college",
+   "year": "2022",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Коллежийн A хувилбар, сонгох хэсэг 68 оноо, лабораторийн арга ба өгөгдөл"
+    }
+   ]
+  },
+  {
+   "id": "219",
+   "category": "college-teacher",
+   "stage": "college",
+   "year": "2022",
+   "kind": "partial",
+   "minutes": null,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "analysis-practical",
+     "marks": null,
+     "detail": "Коллежийн шалгалтын өөр хувилбар, сонгох хэсэг 68 оноо"
+    }
+   ]
+  },
+  {
+   "id": "223",
+   "category": "college-teacher",
+   "stage": "college",
+   "year": "2023",
+   "kind": "partial",
+   "minutes": 90,
+   "full": false,
+   "note": "",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": null,
+     "detail": "Коллежийн багшийн онолын бодлого, эх файлд зэрэглэлээр ангилсан"
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "category": "g9",
+   "sourceGroup": "group-a",
+   "stage": "district",
+   "year": "2025–2026",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "II даваа. Эх дээр аймаг, дүүргийн шат гэж тэмдэглэсэн. А, Б бүлгийн ангийн дугаар эхэд заагаагүй. Оноо нь эхийн пойнтын нийлбэр.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "atoms-bonding",
+     "marks": 27,
+     "detail": "Электроны хуваарилалтаар элемент, бүлэг, изоэлектронт ион ба химийн холбоо таних. Дэд оноо: 4 + 3 + 3 + 2 + 3 + 12."
+    },
+    {
+     "n": 2,
+     "topic": "energetics",
+     "marks": 13,
+     "detail": "MgCO₃-ийн задрал, хүчилтэй урвал ба калориметрээр энтальпи олох. Дэд оноо: 2 + 2 + 9."
+    },
+    {
+     "n": 3,
+     "topic": "stoichiometry",
+     "marks": 30,
+     "detail": "CH₄, CO, CO₂ холимгийг шингээлт ба шаталтын өгөгдлөөр тооцох, метаны радикал хлоржилт. Дэд оноо: 3 + 2 + 2 + 4 + 15 + 4."
+    },
+    {
+     "n": 4,
+     "topic": "redox-electro",
+     "marks": 21,
+     "detail": "Дихроматын задралын өгөгдлөөс томьёо, тэгшитгэл, исэлдүүлэгч ба ангижруулагч, дулаан болон хийн хувирлыг тайлбарлах. Дэд оноо: 2 + 6 + 3 + 2 + 8."
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "category": "g12",
+   "sourceGroup": "group-b",
+   "stage": "district",
+   "year": "2025–2026",
+   "kind": "theory",
+   "minutes": 150,
+   "full": true,
+   "note": "II даваа. Эх дээр аймаг, дүүргийн шат гэж тэмдэглэсэн. А, Б бүлгийн ангийн дугаар эхэд заагаагүй. Оноо нь эхийн пойнтын нийлбэр.",
+   "questions": [
+    {
+     "n": 1,
+     "topic": "stoichiometry",
+     "marks": 24,
+     "detail": "Массын хувь ба физик шинжээс азотын оксидуудыг таних, шүлттэй урвалыг бичих. Дэд оноо: 4 + 8 + 2 + 10."
+    },
+    {
+     "n": 2,
+     "topic": "energetics",
+     "marks": 8,
+     "detail": "MgO ба MgCO₃-ийн урвалын дулаанаар Гессийн хуулийг хэрэглэх. Дэд оноо: 1 + 2 + 2 + 3."
+    },
+    {
+     "n": 3,
+     "topic": "analysis-practical",
+     "marks": 28,
+     "detail": "Самрын илчлэгийг калориметр ба найрлагын өгөгдлөөр тооцож, хоёр аргын зөрүүг тайлбарлах. Дэд оноо: 2 + 2 + 8 + 4 + 2 + 5 + 3 + 2."
+    },
+    {
+     "n": 4,
+     "topic": "equilibrium-ph",
+     "marks": 25,
+     "detail": "Нимбэг, чацарганы олон суурьт хүчлийн концентраци, pH, хүчил ба суурь нэмэх үеийн тэнцвэр. Дэд оноо: 4 + 5 + 5 + 9 + 2."
+    },
+    {
+     "n": 5,
+     "topic": "organic",
+     "marks": 38,
+     "detail": "Кетоны эмпирик томьёо, хувирлын хэлхээ, стереоизомер ба урвалын механизм. Дэд оноо: 2 + 4 + 3 + 6 + 3 + 6 + 3 + 5 + 6."
+    }
+   ]
+  }
+ ]
+}

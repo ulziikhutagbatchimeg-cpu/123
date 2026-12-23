@@ -101,6 +101,7 @@ export interface Problem {
   stage?: StageId;
   stageOriginal?: string;
   category?: CategoryId;
+  sourceGroup?: CategoryId; // the group (А, Б) the paper was set for, when the site places it with a grade (taxonomy.GROUP_GRADE)
   confirmedGrade?: number; // for the groups А and Б: the grade the source paper confirms
   // For a site practice problem: the grades and categories it is written for, by the content it needs. Without it the
   // problem shows under every grade.
@@ -144,6 +145,7 @@ export interface ExamPacket {
   stage: StageId;
   stageOriginal?: string;
   category: CategoryId;
+  sourceGroup?: CategoryId; // the group (А, Б) the paper was set for, when the site places it with a grade
   title: string;
   fileIds: string[];
   problemIds: string[];

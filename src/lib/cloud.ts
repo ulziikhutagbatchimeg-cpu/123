@@ -527,6 +527,91 @@ export const moveEnrollment = (enrollment: Enrollment, target: EnrollmentProgram
   return batch.commit();
 };
 
+// The olympiad right: the olympiad site (/123/olympiad/) opens for the teacher and for the students the teacher has given it.
+// It sits beside the programme enrollment, not in place of it: one document per student, with the student's uid as its id.
+// A student may ask for it (status requested); the teacher grants it, pauses it or declines the request.
+export interface OlympiadAccess {
+  uid: string;
+  name: string;
+  grade?: string;
+  status: EnrollmentStatus;
+  requestedAt: string;
+  decidedAt?: string;
+}
+
+const OLYMPIAD_ACCESS = 'olympiadAccess';
+
+const toOlympiadAccess = (id: string, data: Record<string, unknown>): OlympiadAccess => ({
+  uid: String(data.uid ?? id),
+  name: String(data.name ?? 'Student'),
+  grade: typeof data.grade === 'string' ? data.grade : undefined,
+  status: (['requested', 'approved', 'rejected', 'suspended'].includes(String(data.status)) ? data.status : 'requested') as EnrollmentStatus,
+  requestedAt: String(data.requestedAt ?? ''),
+  decidedAt: typeof data.decidedAt === 'string' ? data.decidedAt : undefined
+});
+
+// The student's olympiad right, kept up to date. null when there is none; undefined until the server has answered.
+export const useOlympiadAccess = (uid: string | undefined) => {
+  const [access, setAccess] = useState<OlympiadAccess | null | undefined>(undefined);
+  useEffect(() => {
+    if (!uid || !db) {
+      setAccess(null);
+      return;
+    }
+    setAccess(undefined);
+    return onSnapshot(
+      doc(db, OLYMPIAD_ACCESS, uid),
+      snap => setAccess(snap.exists() ? toOlympiadAccess(snap.id, snap.data()) : null),
+      () => setAccess(null)
+    );
+  }, [uid]);
+  return access;
+};
+
+// The student asks the teacher for the olympiad right, with their name and class; also how they ask again after a refusal
+export const requestOlympiadAccess = (uid: string, name: string, grade: string) => {
+  if (!db) throw new Error('Firebase is not configured');
+  return setDoc(doc(db, OLYMPIAD_ACCESS, uid), {
+    uid,
+    status: 'requested',
+    name: name.trim().slice(0, 40),
+    grade,
+    requestedAt: new Date().toISOString()
+  });
+};
+
+// Every olympiad right and request, for the teacher. The rules reject this for anyone else.
+export const loadOlympiadAccess = async (): Promise<OlympiadAccess[]> => {
+  if (!db) return [];
+  const snap = await getDocs(collection(db, OLYMPIAD_ACCESS));
+  return snap.docs.map(d => toOlympiadAccess(d.id, d.data()));
+};
+
+// The teacher gives the olympiad right to the students chosen, or pauses or declines it, in one batch. merge keeps the date
+// of a student's own request; a student who never asked gets a document with the name and class from their enrollment.
+export const setOlympiadAccess = (students: { uid: string; name: string; grade?: string }[], status: EnrollmentStatus) => {
+  if (!db) throw new Error('Firebase is not configured');
+  const now = new Date().toISOString();
+  const batch = writeBatch(db);
+  const seen = new Set<string>();
+  students.forEach(s => {
+    if (!s.uid || seen.has(s.uid)) return;
+    seen.add(s.uid);
+    batch.set(
+      doc(db!, OLYMPIAD_ACCESS, s.uid),
+      { uid: s.uid, name: s.name.slice(0, 40), ...(s.grade ? { grade: s.grade } : {}), status, decidedAt: now },
+      { merge: true }
+    );
+  });
+  return batch.commit();
+};
+
+// The teacher removes a student's olympiad record for good: the right goes, and the student may ask again
+export const deleteOlympiadAccess = (uid: string) => {
+  if (!db) throw new Error('Firebase is not configured');
+  return deleteDoc(doc(db, OLYMPIAD_ACCESS, uid));
+};
+
 // Results. Each result is one document under the student, with the id the app gave it, so writing it again changes nothing.
 const RESULTS = 'results';
 const BATCH_SIZE = 400; // Firestore takes up to 500 writes in one batch

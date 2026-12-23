@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import {
-  CATEGORIES,
+  CATEGORIES, CHOOSABLE_CATEGORIES,
   CATEGORY_OF,
   LEVELS,
   PROBLEM_TYPES,
@@ -163,7 +163,7 @@ export const TopicsView: React.FC<{ route: Route }> = ({ route }) => {
                 saveProfile({ ...profile, category: (v || undefined) as CategoryId | undefined });
                 set({ category: v }, true);
               }}
-              options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: optionCount('category', c.id) }))}
+              options={CHOOSABLE_CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: optionCount('category', c.id) }))}
             />
             <FilterSelect
               label={keyLabel('stage')}
@@ -193,7 +193,7 @@ export const TopicsView: React.FC<{ route: Route }> = ({ route }) => {
         <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
           <FilterSelect label={keyLabel('topic')} value={filters.topic ?? ''} onChange={v => set({ topic: v })} options={TOPICS.map(t => ({ id: t.id, label: nameOf(t), count: optionCount('topic', t.id) }))} />
           <FilterSelect label={keyLabel('type')} value={filters.type ?? ''} onChange={v => set({ type: v })} options={PROBLEM_TYPES.map(t => ({ id: t.id, label: nameOf(t), count: optionCount('type', t.id) }))} />
-          <FilterSelect label={keyLabel('category')} value={filters.category ?? ''} onChange={v => set({ category: v })} options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: optionCount('category', c.id) }))} />
+          <FilterSelect label={keyLabel('category')} value={filters.category ?? ''} onChange={v => set({ category: v })} options={CHOOSABLE_CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: optionCount('category', c.id) }))} />
           <FilterSelect label={keyLabel('stage')} value={filters.stage ?? ''} onChange={v => set({ stage: v })} options={STAGES.map(s => ({ id: s.id, label: nameOf(s), count: optionCount('stage', s.id) }))} />
           <FilterSelect label={keyLabel('year')} value={filters.year ?? ''} onChange={v => set({ year: v })} options={yearsOf(open).map(y => ({ id: String(y), label: String(y), count: optionCount('year', String(y)) }))} />
           <FilterSelect label={keyLabel('level')} value={filters.level ?? ''} onChange={v => set({ level: v })} options={LEVELS.map(l => ({ id: l.id, label: nameOf(l), count: optionCount('level', l.id) }))} />

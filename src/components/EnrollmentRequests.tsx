@@ -4,19 +4,24 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   decideEnrollment,
   deleteEnrollment,
+  deleteOlympiadAccess,
   GRADES,
   isTeacher,
   loadEnrollments,
+  loadOlympiadAccess,
   moveEnrollment,
   setChapterAccess,
+  setOlympiadAccess,
   useAuthUser,
   type ChapterMode,
   type Enrollment,
   type EnrollmentAccess,
   type EnrollmentProgramme,
   type EnrollmentStatus,
-  type EnrollmentTrack
+  type EnrollmentTrack,
+  type OlympiadAccess
 } from '../lib/cloud';
+import { OlympiadAccessPanel, olympiadStatusText } from './OlympiadAccessPanel';
 import { TeacherSignInNotice } from './TeacherSignInNotice';
 import { askDesktopNotices, desktopNoticeState, useWaitingEnrollments, type DesktopNoticeState } from '../lib/waitingEnrollments';
 import { classTone } from '../lib/classTone';
@@ -84,12 +89,37 @@ export const EnrollmentRequests: React.FC = () => {
   const [bulkChapters, setBulkChapters] = useState<Set<string>>(new Set());
   const [chapterNote, setChapterNote] = useState<string | null>(null);
 
+  // The olympiad right of each student, beside the programme enrollments (lib/cloud, OlympiadAccess)
+  const [olympiad, setOlympiad] = useState<OlympiadAccess[]>([]);
+  const olympiadOf = useMemo(() => new Map(olympiad.map(o => [o.uid, o])), [olympiad]);
+
   const refresh = () => {
     setFailed(false);
+    // The olympiad list is read on its own, so the enrollments still show while the olympiad rules are not yet published
+    loadOlympiadAccess().then(setOlympiad, () => setOlympiad([]));
     return loadEnrollments()
       .then(list => setItems(list))
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
+  };
+
+  // Gives, pauses or declines the olympiad right of the students named; a student on several programme rows counts once
+  const changeOlympiad = (students: { uid: string; name: string; grade?: string }[], status: EnrollmentStatus) => {
+    setBusy(true);
+    setFailed(false);
+    return setOlympiadAccess(students, status)
+      .then(refresh)
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
+  };
+  const removeOlympiad = (o: OlympiadAccess) => {
+    if (!window.confirm(mn ? `${o.name}-ийн олимпиадын бүртгэлийг устгах уу? Эрх нь хаагдана.` : `Remove ${o.name}'s olympiad record? The right goes.`)) return;
+    setBusy(true);
+    setFailed(false);
+    deleteOlympiadAccess(o.uid)
+      .then(refresh)
+      .catch(() => setFailed(true))
+      .finally(() => setBusy(false));
   };
 
   useEffect(() => {
@@ -357,6 +387,9 @@ export const EnrollmentRequests: React.FC = () => {
       {/* The chapters open or closed for every student of a programme */}
       <ProgrammeChapterPanel mn={mn} />
 
+      {/* The olympiad right: who has it, who asked, and the decisions */}
+      <OlympiadAccessPanel mn={mn} items={olympiad} busy={busy} onSet={changeOlympiad} onRemove={removeOlympiad} />
+
       {/* New requests: a banner with one press to list only them */}
       {waiting.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-rose-400 bg-rose-50 px-4 py-3">
@@ -447,6 +480,21 @@ export const EnrollmentRequests: React.FC = () => {
           <button type="button" className={plain} disabled={busy} onClick={() => setSelected(new Set())}>
             {mn ? 'Сонголт цуцлах' : 'Clear selection'}
           </button>
+          {/* The olympiad right for every chosen student, whatever their programme */}
+          <span className="basis-full flex flex-wrap items-center gap-2 border-t border-emerald-600/30 pt-2">
+            <span className="text-xs font-bold text-slate-800">{mn ? 'Химийн олимпиад:' : 'Chemistry Olympiad:'}</span>
+            <button type="button" className={primary} disabled={busy} onClick={() => changeOlympiad(chosen, 'approved')}>
+              {mn ? `Олимпиадын эрх олгох (${new Set(chosen.map(e => e.uid)).size})` : `Give the olympiad right (${new Set(chosen.map(e => e.uid)).size})`}
+            </button>
+            <button
+              type="button"
+              className={danger}
+              disabled={busy || !chosen.some(e => olympiadOf.get(e.uid)?.status === 'approved')}
+              onClick={() => changeOlympiad(chosen.filter(e => olympiadOf.get(e.uid)?.status === 'approved'), 'suspended')}
+            >
+              {mn ? 'Олимпиадын эрхийг хаах' : 'Take the olympiad right away'}
+            </button>
+          </span>
           {/* Open or close chapters for the chosen students, at any time: pick the chapters, then Open, Close or Usual order */}
           <div className="basis-full space-y-2 border-t border-emerald-600/30 pt-2">
             <div className="text-xs font-bold text-slate-800">
@@ -625,6 +673,15 @@ export const EnrollmentRequests: React.FC = () => {
                                 {placeOf(e, mn)} · {statusOf(e, mn)}
                                 {e.requestedAt && ` · ${new Date(e.requestedAt).toLocaleDateString()}`}
                               </p>
+                              {/* The olympiad right, when the student has it or asked for it */}
+                              {olympiadOf.get(e.uid) && (
+                                <p className="mt-0.5 text-[11px] font-bold">
+                                  <span className={`rounded px-1.5 py-0.5 ${olympiadOf.get(e.uid)!.status === 'approved' ? 'bg-amber-100 text-amber-900' : 'bg-slate-200 text-slate-700'}`}>
+                                    {mn ? 'Олимпиад: ' : 'Olympiad: '}
+                                    {olympiadStatusText(olympiadOf.get(e.uid)!.status, mn)}
+                                  </span>
+                                </p>
+                              )}
                               {/* The chapters the teacher has opened, started or closed for this student */}
                               {(e.openChapters.length > 0 || e.startChapters.length > 0 || e.closedChapters.length > 0) && (
                                 <p className="mt-0.5 flex flex-wrap gap-1 text-[11px] font-bold">
@@ -653,6 +710,20 @@ export const EnrollmentRequests: React.FC = () => {
                           <div className="flex flex-wrap items-center gap-1.5 pl-7">
                             {e.programme === 'igcse' && trackSelect(trackOf(e), t => setTracks(prev => ({ ...prev, [e.id]: t })))}
                             {rowActions(e)}
+                            {olympiadOf.get(e.uid)?.status === 'approved' ? (
+                              <button type="button" className={plain} disabled={busy} onClick={() => changeOlympiad([e], 'suspended')}>
+                                {mn ? 'Олимпиадын эрхийг хаах' : 'Take the olympiad right away'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className={`${btn} text-amber-900 border-amber-400 bg-amber-50 hover:bg-amber-100`}
+                                disabled={busy}
+                                onClick={() => changeOlympiad([e], 'approved')}
+                              >
+                                {mn ? '+ Олимпиадын эрх' : '+ Olympiad right'}
+                              </button>
+                            )}
                             <button type="button" className={danger} disabled={busy} onClick={() => removeOne(e)}>
                               {mn ? 'Устгах' : 'Remove'}
                             </button>

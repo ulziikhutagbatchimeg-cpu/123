@@ -1,5 +1,5 @@
 import React from 'react';
-import { CATEGORIES, RECORD_STATUSES, STAGES, nameOf } from '../taxonomy';
+import { CATEGORIES, CHOOSABLE_CATEGORIES, RECORD_STATUSES, STAGES, nameOf } from '../taxonomy';
 import { IMPORT_SUMMARY as S, PACKETS } from '../data/catalogue';
 import { ARCHIVE_SUMMARY as A } from '../data/archive';
 import { allProblems, filterProblems } from '../bank';
@@ -44,7 +44,7 @@ export const ReportView: React.FC = () => {
   const imported = archive.filter(p => p.imported);
 
   // The problems of the site by grade or category and stage
-  const grid = CATEGORIES.map(c => [nameOf(c), ...STAGES.map(s => String(filterProblems(archive, { category: c.id, stage: s.id }).length || '—'))]);
+  const grid = CHOOSABLE_CATEGORIES.map(c => [nameOf(c), ...STAGES.map(s => String(filterProblems(archive, { category: c.id, stage: s.id }).length || '—'))]);
 
   return (
     <div className="space-y-6">
@@ -115,7 +115,7 @@ export const ReportView: React.FC = () => {
       <Fold title={tr('Эх бодлого: анги, ангилал × шат', 'Source problems: grade or category × stage')} summary={tr('Сайтад орсон бодлогын хуваарилалт', 'How the problems on the site are spread')} defaultOpen>
         <DataTable head={[tr('Анги, ангилал', 'Grade or category'), ...STAGES.map(nameOf)]} rows={grid} />
         <p className="text-xs text-slate-600">
-          {tr('А, Б бүлгийн бодлого эх баримтаар анги нь батлагдсан үед л ангид тоологдоно.', 'Problems of groups A and B count under a grade only when the source confirms the grade.')}
+          {tr('А бүлгийн бодлого 9-р ангид, Б бүлгийнх 12-р ангид тоологдоно.', 'Group A problems count under grade 9, group B problems under grade 12.')}
         </p>
       </Fold>
 

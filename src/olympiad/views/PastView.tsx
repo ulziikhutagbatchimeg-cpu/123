@@ -1,18 +1,25 @@
 import React from 'react';
-import { CATEGORIES, STAGES, labelOf, nameOf, type CategoryId, type StageId } from '../taxonomy';
+import { CATEGORIES, CHOOSABLE_CATEGORIES, STAGES, labelOf, nameOf, placeCategory, type CategoryId, type StageId } from '../taxonomy';
 import { PACKETS, IMPORT_SUMMARY } from '../data/catalogue';
 import { ARCHIVE_SUMMARY } from '../data/archive';
+import type { ExamPacket } from '../types';
 import { packetProblems, sortedPackets } from '../bank';
 import { href, replaceParams, type Route } from '../router';
 import { T, tr } from '../i18n';
 import { Chem, Chip, Empty, FilterSelect, Fold, Panel } from '../ui';
+
+// The group a paper was set for, after its title, unless the title already names it: « · эх: А бүлэг»
+const groupNote = (k: ExamPacket): string => {
+  const group = CATEGORIES.find(c => c.id === k.sourceGroup);
+  return group && !k.title.includes(group.label) ? ` · ${tr('эх', 'set for')}: ${nameOf(group)}` : '';
+};
 
 // Өмнөх олимпиад: the exam packets in the order stage → grade or category → year, each with its source time and points and
 // every problem a student can open. The papers cut from the archive's text say so. Packets that are scans or pictures are
 // counted, not listed.
 export const PastView: React.FC<{ route: Route }> = ({ route }) => {
   const stage = route.params.get('stage') ?? '';
-  const category = route.params.get('category') ?? '';
+  const category = placeCategory(route.params.get('category') ?? ''); // an old link to a group opens its grade
   const year = route.params.get('year') ?? '';
   const set = (change: Record<string, string>) => replaceParams('past', { stage, category, year, ...change });
 
@@ -40,12 +47,19 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
             en="In the order stage → grade or category → year. Each paper with its own time and points."
           />
         </p>
+        {/* The blueprint gives each paper's topics and marks, with the same filters */}
+        <a
+          href={href('blueprint', { c: category || undefined, s: stage || undefined, y: year || undefined })}
+          className="mt-2 inline-flex text-sm font-semibold text-amber-800 underline"
+        >
+          {tr('Багц бүрийн сэдэв, оноог блюпринтээс харах', "See each paper's topics and marks in the blueprint")}
+        </a>
       </header>
 
       <Panel>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <FilterSelect label={tr('Шат', 'Stage')} value={stage} onChange={v => set({ stage: v })} options={STAGES.map(s => ({ id: s.id, label: nameOf(s), count: PACKETS.filter(k => k.stage === s.id).length }))} />
-          <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={category} onChange={v => set({ category: v })} options={CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: PACKETS.filter(k => k.category === c.id).length }))} />
+          <FilterSelect label={tr('Анги, ангилал', 'Grade or category')} value={category} onChange={v => set({ category: v })} options={CHOOSABLE_CATEGORIES.map(c => ({ id: c.id, label: nameOf(c), count: PACKETS.filter(k => k.category === c.id).length }))} />
           <FilterSelect label={tr('Он', 'Year')} value={year} onChange={v => set({ year: v })} options={years.map(y => ({ id: String(y), label: String(y), count: PACKETS.filter(k => k.year === y).length }))} />
         </div>
       </Panel>
@@ -76,7 +90,7 @@ export const PastView: React.FC<{ route: Route }> = ({ route }) => {
               return (
                 <Fold
                   key={k.id}
-                  title={`${k.year || '—'} · ${k.title}`}
+                  title={`${k.year || '—'} · ${k.title}${groupNote(k)}`}
                   summary={[
                     count,
                     ready.length ? tr(`${ready.length} нь багш баталсан`, `${ready.length} checked by the teacher`) : k.imported ? tr('автоматаар уншсан', 'read automatically') : '',

@@ -1,4 +1,5 @@
 import type { ArchiveBank, ExamPacket, Problem } from '../types';
+import { placeCategory, type CategoryId } from '../taxonomy';
 import bank from './archiveBank.json';
 
 // The problems cut from the archive's text by scripts/olympiad-bank.mjs: every packet whose files have a text layer, problem
@@ -11,6 +12,12 @@ const BANK = bank as unknown as ArchiveBank;
 export const ARCHIVE_SUMMARY = BANK.summary;
 
 const packetOf = new Map(BANK.packets.map(p => [p.id, p]));
+
+// A group's paper (А, Б) goes under its grade, as the teacher placed them; the group stays beside it
+const placed = (category: CategoryId) => {
+  const grade = placeCategory(category);
+  return grade === category ? { category } : { category: grade, sourceGroup: category };
+};
 
 const READING_NOTE =
   'Текстийг эх файлаас автоматаар уншиж, бодлого бүрээр хуваасан: томьёоны доод, дээд индекс, хүснэгт, зураг дутуу байж болно. Сэдэв, төрөл, түвшинг үгээр нь таамагласан.';
@@ -26,7 +33,7 @@ export const ARCHIVE_PROBLEMS: Problem[] = BANK.problems.map(x => {
     year: k.year,
     stage: k.stage,
     stageOriginal: k.stageOriginal,
-    category: k.category,
+    ...placed(k.category),
     packetId: k.id,
     statement: x.statement,
     options: x.options,
@@ -54,7 +61,7 @@ export const ARCHIVE_PACKETS: ExamPacket[] = BANK.packets.map(k => ({
   year: k.year ?? 0,
   stage: k.stage,
   stageOriginal: k.stageOriginal,
-  category: k.category,
+  ...placed(k.category),
   title: k.title,
   fileIds: k.files.map((_, i) => `${k.id}-f${i + 1}`),
   problemIds: k.problemIds,

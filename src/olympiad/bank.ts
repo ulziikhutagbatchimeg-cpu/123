@@ -1,6 +1,6 @@
 import { LESSONS, PACKETS, PROBLEMS } from './data/catalogue';
 import { parseNumber, read, unitMatches, write, type Filters } from './progress';
-import { CATEGORIES, STAGES, type CategoryId, type ErrorTag, type StageId, type TopicId } from './taxonomy';
+import { CATEGORIES, STAGES, placeCategory, type CategoryId, type ErrorTag, type StageId, type TopicId } from './taxonomy';
 import type { BaseLink, ExamPacket, NumericAnswer, Problem, TopicLesson } from './types';
 
 // The problem bank as each screen needs it
@@ -41,10 +41,11 @@ export const matchesText = (p: Problem, q: string): boolean => {
   return [p.title, ...p.statement, ...(p.data ?? []), ...(p.options ?? []), ...p.parts.map(x => x.prompt)].some(s => s.toLowerCase().includes(needle));
 };
 
-// The problems that pass every filter set. A group (А, Б) matches a grade only when the source confirms the grade. A site
+// The problems that pass every filter set. A group's paper (А, Б) sits under its grade (taxonomy.GROUP_GRADE); an old choice of a group means that grade. A site
 // practice problem belongs to no stage or year; it stays under the grades it is written for (all, if none are named).
-export const filterProblems = (list: Problem[], f: Filters): Problem[] =>
-  list.filter(p => {
+export const filterProblems = (list: Problem[], filters: Filters): Problem[] => {
+  const f = { ...filters, category: placeCategory(filters.category) };
+  return list.filter(p => {
     const practice = p.origin === 'practice';
     const practiceFits = practice && (!p.forCategories || p.forCategories.includes(f.category as CategoryId));
     return (
@@ -59,6 +60,7 @@ export const filterProblems = (list: Problem[], f: Filters): Problem[] =>
       matchesText(p, f.q ?? '')
     );
   });
+};
 
 // Which of the filters set would each, if cleared, bring problems back: shown when nothing is found
 export const filtersToWiden = (list: Problem[], f: Filters): { key: keyof Filters; found: number }[] =>

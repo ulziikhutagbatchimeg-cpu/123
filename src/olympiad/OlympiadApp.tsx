@@ -1,7 +1,9 @@
 import React, { useEffect } from 'react';
-import { ClipboardCheck, FlaskConical, Home, Library, ListChecks, Sigma, Timer, TrendingUp, Users } from 'lucide-react';
+import { BarChart3, ClipboardCheck, FlaskConical, Home, Library, ListChecks, Sigma, Timer, TrendingUp, Users } from 'lucide-react';
 import { LEVEL_CHOICES, cambridgeUrl, type LevelChoice } from '../lib/levelSites';
-import { isTeacher, useAuthUser } from '../lib/cloud';
+import { isTeacher, signOutUser, useAuthUser, useOlympiadAccess } from '../lib/cloud';
+import { isFirebaseConfigured } from '../lib/firebase';
+import { AccessGate } from './views/AccessGate';
 import { useRoute, href } from './router';
 import { HomeView } from './views/HomeView';
 import { PrepView } from './views/PrepView';
@@ -14,11 +16,13 @@ import { TopicLessonView } from './views/TopicLessonView';
 import { TeacherView } from './views/TeacherView';
 import { ReportView } from './views/ReportView';
 import { GuideView } from './views/GuideView';
+import { BlueprintView } from './views/BlueprintView';
 import { LangSwitch, tr, trShort, useLang } from './i18n';
 import { Dropdown } from './menu';
 
 // The olympiad site (/123/olympiad/): one bar with three folded menus: the four-level picker, the olympiad's own screens
-// in groups (Бэлтгэх: Сэдэв ба бодлого, Өмнөх олимпиад, Туршилтын даалгавар; Лавлах: Томьёоны гарын авлага; Шалгах, ахиц:
+// in groups (Бэлтгэх: Сэдэв ба бодлого, Өмнөх олимпиад, Туршилтын даалгавар; Лавлах: Томьёоны гарын авлага, Олимпиадын
+// блюпринт; Шалгах, ахиц:
 // Шалгалтын горим, Миний бэлтгэл; the teacher's area) and the language.
 
 const DOTS: Record<LevelChoice, string> = { igcse: 'bg-emerald-500', as: 'bg-blue-500', a: 'bg-purple-500', olympiad: 'bg-amber-500' };
@@ -57,8 +61,13 @@ interface MenuItem {
 
 export const OlympiadApp: React.FC = () => {
   const route = useRoute();
-  const { user } = useAuthUser();
+  const { user, ready } = useAuthUser();
   const teacher = isTeacher(user);
+  // The site opens for the teacher and for the students the teacher has given the olympiad right (the enrollment panel).
+  // Until the sign-in and the right are known nothing is drawn, so the site does not flash open to a student without it.
+  const access = useOlympiadAccess(user && !teacher ? user.uid : undefined);
+  const open = !isFirebaseConfigured || teacher || access?.status === 'approved';
+  const loading = isFirebaseConfigured && (!ready || (!!user && !teacher && access === undefined));
   const screen = route.path[0] ?? '';
   const lang = useLang();
 
@@ -71,6 +80,7 @@ export const OlympiadApp: React.FC = () => {
       topic: tr('Сэдэв', 'Topic'),
       past: tr('Өмнөх олимпиад', 'Past olympiads'),
       guide: tr('Томьёоны гарын авлага', 'Formula guide'),
+      blueprint: tr('Олимпиадын блюпринт', 'Olympiad blueprint'),
       practical: tr('Туршилтын даалгавар', 'Practical tasks'),
       exam: tr('Шалгалтын горим', 'Exam mode'),
       problem: tr('Бодлого', 'Problem'),
@@ -102,6 +112,7 @@ export const OlympiadApp: React.FC = () => {
     item('past', 'Өмнөх олимпиад', 'Past olympiads', <ListChecks className={icon} aria-hidden="true" />, ['past'], practise),
     item('practical', 'Туршилтын даалгавар', 'Practical tasks', <FlaskConical className={icon} aria-hidden="true" />, ['practical'], practise),
     item('guide', 'Томьёоны гарын авлага', 'Formula guide', <Sigma className={icon} aria-hidden="true" />, ['guide'], lookUp),
+    item('blueprint', 'Олимпиадын блюпринт', 'Olympiad blueprint', <BarChart3 className={icon} aria-hidden="true" />, ['blueprint'], lookUp),
     item('exam', 'Шалгалтын горим', 'Exam mode', <Timer className={icon} aria-hidden="true" />, ['exam'], check),
     item('prep', 'Миний бэлтгэл', 'My preparation', <TrendingUp className={icon} aria-hidden="true" />, ['prep'], check),
     ...(teacher ? [item('teacher', 'Багшийн хэсэг', 'Teacher area', <Users className={icon} aria-hidden="true" />, ['teacher', 'report'], teaching)] : [])
@@ -125,6 +136,9 @@ export const OlympiadApp: React.FC = () => {
     case 'guide':
       body = <GuideView route={route} />;
       break;
+    case 'blueprint':
+      body = <BlueprintView route={route} />;
+      break;
     case 'practical':
       body = <PracticalView />;
       break;
@@ -144,6 +158,8 @@ export const OlympiadApp: React.FC = () => {
     default:
       body = <HomeView />;
   }
+  if (loading) body = null;
+  else if (!open) body = <AccessGate user={user} access={access ?? null} />;
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent font-sans text-slate-900">
@@ -157,7 +173,7 @@ export const OlympiadApp: React.FC = () => {
           </a>
           <LevelPicker />
           {/* The olympiad's menu, folded to the screen on show: a phone shows its icon alone */}
-          <nav aria-label={tr('Олимпиадын цэс', 'Olympiad menu')}>
+          {open && !loading && <nav aria-label={tr('Олимпиадын цэс', 'Olympiad menu')}>
             <Dropdown<string>
               ariaLabel={`${tr('Цэс', 'Menu')}: ${active.label}`}
               value={active.id}
@@ -171,7 +187,7 @@ export const OlympiadApp: React.FC = () => {
               }
               options={menu.map(m => ({ id: m.id, href: href(m.id), icon: m.icon, label: m.label, group: m.group }))}
             />
-          </nav>
+          </nav>}
           <span className="flex-1" />
           <LangSwitch />
         </div>
@@ -185,13 +201,24 @@ export const OlympiadApp: React.FC = () => {
           <span>
             <span className="font-bold text-slate-800">{tr('Химийн олимпиадын бэлтгэл', 'Chemistry Olympiad preparation')}</span> · Cambridge Chemistry 0620 · 9701 Study Hub
           </span>
-          {/* The teacher has the teacher area in the menu, and the report inside it: the footer leaves them out then */}
-          {!teacher && (
-            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <a href={href('report')} className="hover:text-slate-900">{tr('Импортын тайлан', 'Import report')}</a>
-              <a href={href('teacher')} className="hover:text-slate-900">{tr('Багшийн хэсэг', 'Teacher area')}</a>
-            </span>
-          )}
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {/* The teacher has the teacher area in the menu, and the report inside it: the footer leaves them out then */}
+            {open && !teacher && (
+              <>
+                <a href={href('report')} className="hover:text-slate-900">{tr('Импортын тайлан', 'Import report')}</a>
+                <a href={href('teacher')} className="hover:text-slate-900">{tr('Багшийн хэсэг', 'Teacher area')}</a>
+              </>
+            )}
+            {/* Who is signed in, and the way out (the gate has its own) */}
+            {open && user && (
+              <span className="inline-flex items-center gap-2">
+                <span className="max-w-[12rem] truncate">{user.displayName || user.email}</span>
+                <button type="button" onClick={() => signOutUser().catch(() => undefined)} className="font-semibold text-slate-700 underline hover:text-rose-600">
+                  {tr('Гарах', 'Sign out')}
+                </button>
+              </span>
+            )}
+          </span>
         </div>
       </footer>
     </div>

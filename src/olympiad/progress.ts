@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CategoryId, ErrorTag, SelfStatus, StageId } from './taxonomy';
+import { placeCategory, type CategoryId, type ErrorTag, type SelfStatus, type StageId } from './taxonomy';
 
 // The student's olympiad preparation, kept in this browser only: the grade and stage chosen, each problem's status, the
 // hints opened, the mistakes marked and the answers begun, the last filters and the last problem. There is no copy on an
@@ -68,7 +68,11 @@ export const emptyProgress = (): ProblemProgress => ({
   updatedAt: 0
 });
 
-export const readProfile = (): Profile => read<Profile>(PROFILE_KEY, {});
+// A group chosen before the groups were placed with grades (А, Б) means that grade now
+export const readProfile = (): Profile => {
+  const profile = read<Profile>(PROFILE_KEY, {});
+  return profile.category ? { ...profile, category: placeCategory(profile.category) } : profile;
+};
 export const saveProfile = (profile: Profile) => write(PROFILE_KEY, profile);
 
 export const readAllProgress = (): Record<string, ProblemProgress> => read(PROGRESS_KEY, {});

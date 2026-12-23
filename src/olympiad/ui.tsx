@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, ExternalLink, Sigma, X, ZoomIn } from 'lucide-react';
 import { formatChemText } from '../components/common/ChemText';
 import { cambridgeUrl, saveOlympiadReturn } from '../lib/levelSites';
-import { BOOKS, BOOKS_EN, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, labelOf, nameOf, type SelfStatus, type TopicId } from './taxonomy';
+import { BOOKS, BOOKS_EN, CATEGORIES, LEVELS, PROBLEM_TYPES, RECORD_STATUSES, SELF_STATUSES, STAGES, TOPICS, categoryName, labelOf, nameOf, type SelfStatus, type TopicId } from './taxonomy';
 import { guideSectionsFor } from './data/guide';
 import { getLang, tr } from './i18n';
 import type { BaseLink, BookRef, Problem } from './types';
@@ -140,7 +140,7 @@ export const SourceLine: React.FC<{ problem: Problem }> = ({ problem }) => {
     problem.year ? (en ? String(problem.year) : `${problem.year} он`) : '',
     labelOf(STAGES, problem.stage),
     problem.stageOriginal && problem.stageOriginal !== labelOf(STAGES, problem.stage) ? `(${tr('эх нэр', 'source name')}: «${problem.stageOriginal}»)` : '',
-    labelOf(CATEGORIES, problem.category),
+    categoryName(problem.category, problem.sourceGroup),
     problem.confirmedGrade ? tr(`${problem.confirmedGrade}-р анги (эх баримтаар)`, `grade ${problem.confirmedGrade} (by the source paper)`) : ''
   ].filter(Boolean);
   const im = problem.imported;

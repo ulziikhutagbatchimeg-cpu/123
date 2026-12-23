@@ -4,8 +4,8 @@ import { tr } from './i18n';
 // problem, the level, the record's status, and the student's own marks. The names follow the source registry
 // («Файлын бүртгэл.csv»); the name a source file itself uses («Хот», «Нийслэл» and so on) is kept on the file's own record.
 
-// Анги, ангилал: the grades 9–12, the teacher, university and college categories, and the groups А and Б. A group gets a
-// grade number only when the source paper confirms it (Problem.source.confirmedGrade).
+// Анги, ангилал: the grades 9–12, the teacher, university and college categories, and the groups А and Б. The site places
+// a group's papers with a grade (GROUP_GRADE) and keeps the group they were set for beside it.
 export type CategoryId = 'g9' | 'g10' | 'g11' | 'g12' | 'teacher' | 'university' | 'college-student' | 'college-teacher' | 'group-a' | 'group-b';
 
 export const CATEGORIES: { id: CategoryId; label: string; en: string; short: string }[] = [
@@ -20,6 +20,20 @@ export const CATEGORIES: { id: CategoryId; label: string; en: string; short: str
   { id: 'group-a', label: 'А бүлэг', en: 'Group A', short: 'А' },
   { id: 'group-b', label: 'Б бүлэг', en: 'Group B', short: 'Б' }
 ];
+
+// The teacher's placement of the groups (А for grades 8–9, Б for 10–12): А with grade 9, Б with grade 12. A paper and its
+// problems take the grade as their category and keep the group in sourceGroup, which the site shows beside the grade.
+export const GROUP_GRADE: Partial<Record<CategoryId, CategoryId>> = { 'group-a': 'g9', 'group-b': 'g12' };
+export const placeCategory = <T extends string | undefined>(c: T): T => ((c && GROUP_GRADE[c as CategoryId]) ?? c) as T;
+
+// The choices a grade filter offers: the groups sit under their grades, so they are not offered apart
+export const CHOOSABLE_CATEGORIES = CATEGORIES.filter(c => !GROUP_GRADE[c.id]);
+
+// «9-р анги (эх: А бүлэг)»: the grade, and the group the paper was set for when it is placed by grade
+export const categoryName = (category?: CategoryId, sourceGroup?: CategoryId): string => {
+  const grade = labelOf(CATEGORIES, category);
+  return sourceGroup ? `${grade} (${tr('эх', 'set for')}: ${labelOf(CATEGORIES, sourceGroup)})` : grade;
+};
 
 // Шат: the four stages of the registry. A file named «Хот» or «Нийслэл» keeps that word in its own record.
 export type StageId = 'district' | 'city' | 'national' | 'college';
