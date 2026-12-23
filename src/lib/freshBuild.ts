@@ -1,7 +1,8 @@
 // Makes sure the page is the newest build. GitHub Pages can keep an older index.html in the browser for a few minutes after a deploy,
 // so an open page may still run an old build. When the newest index.html names a different build, the page loads once more under a
 // new address, which the browser fetches fresh. The check runs on load and whenever the tab comes back into view.
-const BUILD_PATTERN = /assets\/index-[^"'\s]+\.js/;
+// The hub's script is assets/index-….js; the olympiad page's (olympiad/index.html) is assets/olympiad-….js
+const BUILD_PATTERN = /assets\/(?:index|olympiad)-[^"'\s]+\.js/;
 const RELOAD_KEY = 'chem_fresh_build_at';
 // Within this many milliseconds of a reload, no further reload is made, so a stale server cannot cause a loop
 const RELOAD_GAP = 60_000;

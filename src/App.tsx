@@ -35,6 +35,7 @@ import { useLessonProgressRestore } from './lib/progressRestore';
 import { useAccountCopy } from './lib/accountCopy';
 import { HowToStudy } from './components/HowToStudy';
 import { hasGuestPass } from './lib/guestPass';
+import { OlympiadReturn } from './components/OlympiadReturn';
 
 const AppContent: React.FC = () => {
   const { activeTab, setActiveTab, programme, courseChoice } = useApp();
@@ -136,6 +137,8 @@ const AppContent: React.FC = () => {
         </div>
       )}
       <Navbar />
+      {/* Back to the olympiad problem that opened this base lesson */}
+      <OlympiadReturn />
 
       {/* The lessons use the full width of the screen; the other pages keep the 1600px column */}
       <main className={`flex-1 w-full ${activeTab === 'curriculum' ? '' : 'max-w-[1600px] mx-auto '}px-4 sm:px-6 ${activeTab === 'curriculum' ? 'pt-4 sm:pt-2' : 'pt-6 sm:pt-8'}`}>

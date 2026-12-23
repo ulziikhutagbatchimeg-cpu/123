@@ -9,6 +9,7 @@ import { CURRICULUM_CHAPTERS } from '../data/curriculumData';
 import { ALEVEL_CHAPTERS } from '../data/alevelCurriculum';
 import { alevelCourse, chapterLevel, visibleChapters } from '../data/alevelSyllabus';
 import { ChemText } from './common/ChemText';
+import { OlympiadProblemsLink } from './OlympiadProblemsLink';
 import { 
   Calculator, 
   BookOpen, 
@@ -1796,6 +1797,9 @@ export const CalculationsView: React.FC = () => {
               <h3 className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">
                 {mode === 'mn' ? selectedExample.titleMn : selectedExample.titleEn}
               </h3>
+              <div className="mt-2 empty:hidden">
+                <OlympiadProblemsLink key={selectedExample.syllabusRef} syllabusRef={selectedExample.syllabusRef} mn={mode === 'mn'} />
+              </div>
             </div>
 
             {/* Problem Statement Card */}
@@ -1905,6 +1909,9 @@ export const CalculationsView: React.FC = () => {
                     <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                       {mode === 'mn' ? prob.questionMn : prob.questionEn}
                     </p>
+                    <div className="empty:hidden">
+                      <OlympiadProblemsLink syllabusRef={prob.syllabusRef} mn={mode === 'mn'} />
+                    </div>
 
                     {/* Numeric Input Field */}
                     <div className="pt-2">

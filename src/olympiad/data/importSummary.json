@@ -1,0 +1,38 @@
+{
+  "importedAt": "2026-12-23T08:30:42.240Z",
+  "archiveFiles": 655,
+  "registryRows": 653,
+  "filesRead": 653,
+  "problemFiles": 571,
+  "solutionFiles": 26,
+  "guidanceFiles": 18,
+  "privateFiles": 38,
+  "exactCopies": 0,
+  "multiGradeOriginals": 3,
+  "packets": 125,
+  "packetsWithProblems": 33,
+  "packetsToRead": 83,
+  "packetsGarbled": 16,
+  "pictureFiles": 427,
+  "problemsFound": 147,
+  "duplicatesMerged": 117,
+  "versionsMerged": 68,
+  "needsCheck": 514,
+  "byStage": {
+    "01 Дүүрэг, аймаг": 37,
+    "02 Нийслэл, хот": 38,
+    "03 Улс": 126,
+    "04 Коллеж": 125,
+    "05 Бэлтгэл, сорилго, ерөнхий материал": 320,
+    "06 Шат тодорхойгүй": 7
+  },
+  "byType": {
+    ".docx": 65,
+    ".jpeg": 38,
+    ".jpg": 18,
+    ".pdf": 122,
+    ".png": 400,
+    ".pptx": 7,
+    ".xlsx": 3
+  }
+}

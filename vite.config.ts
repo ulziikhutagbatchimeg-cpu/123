@@ -27,6 +27,16 @@ export default defineConfig(() => {
     // Relative asset paths so the build also works under GitHub Pages (/123/).
     base: './',
     plugins: [react(), tailwindcss(), courseSlides()],
+    // Two pages: the Study Hub (index.html) and the olympiad site (olympiad/index.html, served at /123/olympiad/). The
+    // hub's entry keeps the name index, so its script stays assets/index-….js (lib/freshBuild looks for it).
+    build: {
+      rollupOptions: {
+        input: {
+          index: path.resolve(__dirname, 'index.html'),
+          olympiad: path.resolve(__dirname, 'olympiad/index.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

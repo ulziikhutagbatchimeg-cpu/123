@@ -32,9 +32,21 @@ export type AppTab = 'dashboard' | 'curriculum' | 'student' | 'labs' | 'calculat
 const APP_TABS: AppTab[] = ['dashboard', 'curriculum', 'student', 'labs', 'calculations', 'periodictable', 'exam', 'tests', 'flashcards', 'games', 'mistakes', 'mindmap', 'skills', 'teacher', 'login', 'study', 'practice', 'toolkit', 'notebook', 'help'];
 const ROUTE_NAMES: Record<string, AppTab> = { lessons: 'curriculum', syllabus: 'curriculum' };
 
+// An address can carry a detail after the page name: #calculations?chapter=ch-stoichiometry opens the Calculations page on
+// that chapter, #lessons?topic=top-3-1 the lessons on that topic. The olympiad site links to the base lessons this way.
+const hashParams = (): URLSearchParams => {
+  try {
+    const hash = window.location.hash;
+    const at = hash.indexOf('?');
+    return new URLSearchParams(at >= 0 ? hash.slice(at + 1) : '');
+  } catch {
+    return new URLSearchParams();
+  }
+};
+
 const tabFromHash = (): AppTab | null => {
   try {
-    const name = window.location.hash.replace(/^#\/?/, '');
+    const name = window.location.hash.replace(/^#\/?/, '').split('?')[0];
     if (ROUTE_NAMES[name]) return ROUTE_NAMES[name];
     return (APP_TABS as string[]).includes(name) ? (name as AppTab) : null;
   } catch {
@@ -103,6 +115,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTab, setTab] = useState<AppTab>('dashboard');
   useEffect(() => {
     const tab = tabFromHash();
+    const params = hashParams();
+    const chapter = params.get('chapter');
+    const topic = params.get('topic');
+    if (tab === 'calculations' && chapter) setCalcChapterId(chapter);
+    if (tab === 'curriculum' && topic) setSelectedTopicId(topic);
     if (tab) setTab(tab);
   }, []);
   const setActiveTab = (tab: AppTab) => {
